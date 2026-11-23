@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>하네스 공정관리 v7.28</title>
+<title>하네스 공정관리 v7.29</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
@@ -124,6 +124,18 @@ body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:14px
 .sp-hd-btn:hover{border-color:var(--border2);color:var(--tx)}
 /* 공정 이력관리 탭에서는 현황판 전용 단추를 감춘다 (눌러도 아무 일이 없었다) */
 .sp-on-log .sp-board-only{display:none!important}
+#pg-status:not(.sp-on-log) .sp-log-only{display:none!important}
+.lgp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lgp .sp-show-btn{padding:7px 10px;white-space:nowrap}
+.lgp-date{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:5px 7px;color:var(--tx2);font-size:12px;font-weight:600;font-family:var(--sans);outline:none;height:34px}
+.lgp-date:focus{border-color:var(--purple)}
+.lgp-date.on{border-color:var(--purple);color:var(--purple);background:var(--purple-lt)}
+.lgp-til{color:var(--tx3);font-size:12px}
+/* 체크칸을 끌어 여러 개 고르기 — 끄는 동안 글자가 선택되지 않게 */
+#lg-tbody td.lg-chk-td{cursor:pointer;text-align:center}
+.lg-dragging, .lg-dragging *{user-select:none!important;-webkit-user-select:none!important}
+#lg-tbody tr.lg-on td{background:#ede9fe}
+#lg-tbody tr.lg-on:hover td{background:#e4dcfd}
 /* 노트북(세로 860px 이하) — 머리말·지표 카드를 줄여 표가 더 보이게 */
 @media (min-width:769px) and (max-height:860px){
   .pg-crumb{display:none}
@@ -750,7 +762,7 @@ body:not(.role-worker) .worker-only{display:none!important}
 <div id="manual-ovl" class="po-ovl hidden">
   <div class="po-box" style="max-width:640px;max-height:90vh;overflow-y:auto">
     <div class="po-hd" style="position:sticky;top:0;z-index:1">
-      <div class="po-hd-title">📖 사용자 매뉴얼 <span style="font-size:11px;opacity:.6">v7.28</span></div>
+      <div class="po-hd-title">📖 사용자 매뉴얼 <span style="font-size:11px;opacity:.6">v7.29</span></div>
       <button class="po-hd-x" onclick="document.getElementById('manual-ovl').classList.add('hidden')">×</button>
     </div>
     <div id="manual-body" style="padding:0 18px 18px"></div>
@@ -870,7 +882,7 @@ body:not(.role-worker) .worker-only{display:none!important}
     </div>
       <div class="sb-ver">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-        <div class="sb-ver-num" onclick="showVersionModal()" title="버전 이력">v7.28 <span style="opacity:.5;font-size:9px">이력</span></div>
+        <div class="sb-ver-num" onclick="showVersionModal()" title="버전 이력">v7.29 <span style="opacity:.5;font-size:9px">이력</span></div>
         <div id="sb-conn-badge" title="DB 연결상태" style="font-size:9px;font-family:var(--mono);padding:2px 8px;border-radius:10px;background:rgba(37,99,235,.08);color:rgba(37,99,235,.6)">⟳ 연결중</div>
       </div>
       <div id="au-userbox" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--tx3);display:none;align-items:center;justify-content:space-between;gap:6px">
@@ -900,6 +912,20 @@ body:not(.role-worker) .worker-only{display:none!important}
           <span style="position:absolute;left:10px;font-size:13px;color:var(--tx3);pointer-events:none">🔍</span>
           <input class="sp-search" id="sp-search" list="sp-recent" autocomplete="off" onpaste="spSearchPaste(event)" onkeydown="if(event.key==='Enter')SPR.add(this.value)" onblur="SPR.add(this.value)" title="쉼표로 여러 개를 한꺼번에 찾을 수 있습니다. 엑셀에서 여러 줄을 복사해 붙여도 됩니다." placeholder="도면번호 / PO / 고객사 / 프로젝트 · 쉼표로 여러 개" oninput="clearTimeout(window.__spDeb);window.__spDeb=setTimeout(refreshSpTab,200)" style="padding-left:30px;width:260px"><datalist id="sp-recent"></datalist>
           <button id="sp-search-clear" onclick="document.getElementById('sp-search').value='';refreshSpTab()" style="position:absolute;right:8px;border:none;background:none;color:var(--tx3);cursor:pointer;font-size:14px;display:none;line-height:1;padding:2px" title="검색 초기화">×</button>
+        </div>
+        <div class="sp-log-only lgp" title="시작 시각 기준으로 거릅니다">
+          <span class="sp-lbl">기간</span>
+          <div class="sp-show-btns" id="lgp-chips">
+            <button class="sp-show-btn on" data-k="all" onclick="LGP.set('all')">전체</button>
+            <button class="sp-show-btn" data-k="today" onclick="LGP.set('today')">오늘</button>
+            <button class="sp-show-btn" data-k="yday" onclick="LGP.set('yday')">어제</button>
+            <button class="sp-show-btn" data-k="week" onclick="LGP.set('week')">이번 주</button>
+            <button class="sp-show-btn" data-k="month" onclick="LGP.set('month')">이번 달</button>
+            <button class="sp-show-btn" data-k="prev" onclick="LGP.set('prev')">지난 달</button>
+          </div>
+          <input type="date" class="lgp-date" id="lgp-from" onchange="LGP.custom()" title="시작일">
+          <span class="lgp-til">~</span>
+          <input type="date" class="lgp-date" id="lgp-to" onchange="LGP.custom()" title="종료일 (그날 포함)">
         </div>
         <div class="sp-sep sp-board-only"></div>
         <select class="sp-filter sp-board-only" id="flt-cust" onchange="refreshSpTab()"><option value="">전체 고객사</option></select>
@@ -4076,7 +4102,9 @@ MAN.PAGES.status=function(){
       body:MAN.bul([
         'PO 옆 <b>Order / Del Line</b> 으로 같은 도면이 라인별로 여러 건일 때 어느 건의 기록인지 구분합니다.',
         '검색창에 <b>818052 1/2</b> 처럼 PO 와 라인을 같이 넣어도 찾습니다.',
-        '열 제목을 누르면 정렬. <b>CSV</b> 는 체크한 기록이 있으면 <b>그것만</b>, 없으면 검색 결과를 내보냅니다.'
+        '검색창 옆 <b>기간</b> — 오늘 · 어제 · 이번 주 · 이번 달 · 지난 달을 누르거나 날짜를 직접 넣습니다. 찍은(시작) 시각 기준입니다.',
+        '체크칸을 <b>누른 채 위아래로 끌면</b> 지나간 줄이 한꺼번에 체크됩니다 (체크된 줄에서 시작하면 한꺼번에 풀림). <b>Shift</b> 를 누르고 클릭하면 그 사이가 모두 체크됩니다.',
+        '열 제목을 누르면 정렬. <b>CSV</b> 는 체크한 기록이 있으면 <b>그것만</b>, 없으면 지금 검색 · 기간에 걸린 것을 내보냅니다.'
       ])+MAN.tip('기록 삭제는 되돌릴 수 없습니다. 잘못 찍은 것은 현장에서 1분 안에 [↩ 방금 기록 취소] 하는 것이 가장 안전합니다.','warn')});
 };
 
@@ -7525,8 +7553,9 @@ var Analytics={
 // ════════════════════════════════════════
 // 버전 관리
 // ════════════════════════════════════════
-var APP_VER='v7.28';
+var APP_VER='v7.29';
 var VER_LOG=[
+  {v:'v7.29',d:'2026-11', t:'[공정 이력관리] ① 검색창 옆에 기간 — 오늘 · 어제 · 이번 주 · 이번 달 · 지난 달 단추와 날짜 직접 넣기. 찍은 시각 기준이며 CSV 도 걸린 기간만 나간다. 고른 단추는 다음에 열 때도 그대로 ② 체크칸을 누른 채 끌면 여러 줄을 한꺼번에 체크 · 풀기, Shift+클릭은 범위. 끌다가 표 아래 끝에 닿으면 저절로 내려간다. 체크된 줄은 색으로 표시'},
   {v:'v7.28',d:'2026-11', t:'[폰 화면 정리] ① 줄바꿈: 한글이 낱말 중간에서 끊기던 것을 낱말 단위로. 공정 이력관리 표는 글자가 세로로 쪼개지지 않고 옆으로 밀어 본다 ② 폰 공정현황: 머리말 · 지표를 줄여 첫 화면에 목록이 보인다. 검색칸은 한 줄 가득 · 내려도 위에 붙어 있다. 납품 반영 · CSV 단추는 폰에서 감춤(PC 에서 쓰는 일) ③ 폰 카드: 도번을 맨 위에 크게 · 공정 진행 띠 · [공정 ▾] 을 누르면 공정별 작업자와 시각. 「MAKER 변경 (96종)호기」 처럼 붙던 「호기」 는 숫자일 때만 붙인다 ④ 스캔: 「현재 도면」 카드의 도번이 흰 글씨라 안 보이던 것을 고침. PO · 납기 · 찍힌 공정을 같이 보여 준다. 공정을 고르지 않고 찍으면 기록 없이 조회만 — 고른 공정을 한 번 더 누르면 풀린다 ⑤ 알림이 아래 메뉴를 가리지 않게 올림'},
   {v:'v7.27',d:'2026-11', t:'[점검 반영 — 저장 · 속도 · 화면 · 검색 · 정리] ① 저장: 공정 설정 · 공정 구분 설정 · QR 이력(추가 · 삭제 표시 · 되돌리기 · 전체) 저장이 실패해도 모르던 것을 알리게 했습니다. 이력 저장 재시도 결과도 확인합니다. ② 팝업은 창 밖을 눌러도 닫히지 않습니다(PM 포털과 같은 규칙) — 기록 수정 · 발주 고르기 · 버전 이력 · QR 보기 · 확인 창. 닫기 단추(확인 창은 Esc 도)로 닫습니다. ③ 속도: PDF 프로그램 3개(약 940KB)를 폰에서는 받지 않습니다 — 출도 화면을 열 때만. PC 는 예전과 같습니다. 시작할 때 설정 3번 묻던 것을 1번으로, 명단 보정은 하루 한 번 · 기다리지 않음. 공정현황을 그릴 때마다 메뉴에 없는 스탬프 목록까지 그리던 것을 뺐습니다. ④ 공정현황 조건 기억: 진행중/완료 · 묶기 · 고객사별 · 정렬 · 고객사가 새로고침해도 남습니다(브라우저마다). ⑤ 검색: 쉼표로 여러 도번을 한꺼번에(엑셀에서 여러 줄 복사해 붙이면 자동으로 이어짐), 검색어 노란 강조, 최근 검색 8개. 이력관리 검색도 같습니다. ⑥ 되돌리기: 한 건 납기 수정 · 일괄 완료 처리/취소 · 공정구분 변경 뒤 6초 동안 [↩ 되돌리기]. ⑦ 기초재고가 1,000도번을 넘으면 뒤가 잘리던 것 수정. 불러올 때 옛 공정 이름 정리가 걸리면 이력 전체를 다시 저장하던 것을 바뀐 기록만. ⑧ 공정 이슈의 내용 칸이 한 줄로 너무 잘려 안 읽히던 것을 두 줄까지 보이게. ⑨ 정리: 어디서도 부르지 않는 함수 16개 제거, 서버 연결 프로그램 버전 고정(못 받으면 예전 주소), QR 스캐너 프로그램 예비 주소 추가'},
   {v:'v7.26',d:'2026-11', t:'[한글 깨짐] ① 진짜 원인 — 작업지시서 QR 을 만들 때 한글을 글자마다 1바이트만 넣고 있었습니다(QR 라이브러리 기본값). 그래서 QR 안의 「코엠에스,다다」 가 찍으면 「T�Ф,��」 이 됐습니다. 평소엔 주문 고유번호로 찾아 티가 안 났지만, 스캔한 폰에 그 주문이 아직 안 내려와 있으면(출력 직후) 깨진 글자 그대로 「현장 등록」 새 건이 생기고 재단·제작 기록이 그 건에 붙었습니다. 이제 QR 을 UTF-8 로 만듭니다(새로 뽑는 QR 부터). ② 스캔한 QR 의 주문이 이 기기에 없으면 서버에서 다시 받아 본 뒤 찾고, 그래도 없을 때만 확인 창을 띄웁니다(예전엔 묻지 않고 새로 만들었음). 옛 QR 의 깨진 한글은 비우고 등록해 사무실이 채우게 했습니다. ③ 엑셀에서 CSV 로 저장한 PO 파일을 올리면 한글(고객사·프로젝트·호기·PO)이 「�」 로 깨져 등록되던 문제. CSV 는 한글이 CP949 로 저장되는데 UTF-8 로 읽고 있었습니다. 이제 엑셀 파일이 아니면 글자 인코딩을 먼저 판별해 읽습니다(UTF-8 · CP949 둘 다). 그래도 깨진 글자(�)가 섞인 줄은 등록하지 않고 알려 줍니다 — 한 번 들어가면 QR 과 공정 기록까지 깨진 값으로 묶이기 때문. 작업지시서 QR · 도면 출도의 엑셀 칸도 CSV 를 받습니다'},
@@ -7772,7 +7801,8 @@ function exportLogCSV(){
       l.ended_at?new Date(l.ended_at).toLocaleString('ko-KR'):'',
       l.duration_min!=null?l.duration_min:''];
   });
-  downloadCSV(headers,rows,'하네스이력_'+(_picked?'선택'+rows.length+'건_':'')+fmtDate(new Date()));
+  var _pl=LGP.range()?LGP.label().replace(/[\\/:*?"<>|~()\s.]+/g,'_').replace(/_+$/,'')+'_':'';
+  downloadCSV(headers,rows,'하네스이력_'+_pl+(_picked?'선택'+rows.length+'건_':'')+fmtDate(new Date()));
   toast('이력 CSV 내보내기 완료 ('+(_picked?'선택한 ':'')+rows.length+'건)','ok');
 }
 function downloadCSV(headers,rows,filename){
@@ -7800,6 +7830,9 @@ function renderLogMgmt(){
   const q=((document.getElementById('sp-search')||{}).value||'').toLowerCase();
   let logs=[...HS.logs];
   if(q.trim()){ var _lt=spTerms(); logs=logs.filter(function(l){ return _lt.some(function(q){ return (l.dwg_no||'').toLowerCase().includes(q)||(l.worker||'').toLowerCase().includes(q)||(l.process||'').toLowerCase().includes(q)||(l.customer||'').toLowerCase().includes(q)||(l.po||'').toLowerCase().includes(q)||(l.project||'').toLowerCase().includes(q)||(l.po&&((l.po+' '+(l.ord_ln||'')+'/'+(l.del_ln||'')).toLowerCase().includes(q))); }); }); }
+  LGP.restore();   // 처음 열 때 한 번 — 지난번 고른 기간
+  var _rg=LGP.range();
+  if(_rg){ logs=logs.filter(function(l){ if(!l.started_at)return false; var t=new Date(l.started_at).getTime(); return t>=_rg[0]&&t<_rg[1]; }); }
   logs.sort(function(a,b){
     var k=_lgSort.key,va,vb;
     if(k==='started_at'||k==='ended_at'){va=a[k]?new Date(a[k]).getTime():0;vb=b[k]?new Date(b[k]).getTime():0;}
@@ -7812,7 +7845,7 @@ function renderLogMgmt(){
   });
   const cnt=document.getElementById('sp-cnt');if(cnt)cnt.textContent=logs.length+'건';
   _currentLogIds=logs.map(function(l){return l.id;});
-  if(!logs.length){board.innerHTML=(HS._loading&&!HS.logs.length)?skelRows(8):'<div class="sp-empty"><div class="sp-empty-ic">📋</div><div class="sp-empty-t">'+(q?'검색에 맞는 기록이 없습니다':'이력이 없습니다')+'</div></div>';return;}
+  if(!logs.length){board.innerHTML=(HS._loading&&!HS.logs.length)?skelRows(8):'<div class="sp-empty"><div class="sp-empty-ic">📋</div><div class="sp-empty-t">'+(q?'검색에 맞는 기록이 없습니다':_rg?'이 기간에 찍힌 기록이 없습니다':'이력이 없습니다')+'</div>'+(_rg?'<div class="sp-empty-d">기간: '+hEsc(LGP.label())+' · <a href="#" onclick="LGP.set(\'all\');return false">전체 보기</a></div>':'')+'</div>';return;}
   const fmt=function(dt){if(!dt)return '—';const d=new Date(dt);const p=function(n){return String(n).padStart(2,'0');};return p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());};
   const rowOf=function(l){
     const step=H_STEPS.find(function(s){return s.id===l.process;})||{color:'#888',icon:'?'};
@@ -7823,8 +7856,8 @@ function renderLogMgmt(){
     if(l.result==='합격')resBadge=' <span style="font-size:9px;background:rgba(16,185,129,.12);color:#10b981;padding:1px 5px;border-radius:8px">합격</span>';
     else if(l.result==='불합격')resBadge=' <span style="font-size:9px;background:rgba(244,63,94,.12);color:#f43f5e;padding:1px 5px;border-radius:8px">불합격</span>';
     const chk=_selLogs.has(l.id)?'checked':'';
-    return '<tr>'
-      +'<td><input type="checkbox" class="log-chk" data-lid="'+l.id+'" '+chk+' onchange="toggleLogSel(this.dataset.lid,this.checked)"></td>'
+    return '<tr'+(chk?' class="lg-on"':'')+'>'
+      +'<td class="lg-chk-td"><input type="checkbox" class="log-chk" data-lid="'+l.id+'" '+chk+' onchange="toggleLogSel(this.dataset.lid,this.checked)"></td>'
       +'<td style="font-family:var(--mono);font-weight:600;font-size:12px">'+(l.dwg_no||'—')+'</td>'
       +'<td style="font-family:var(--mono);font-size:11px;color:var(--tx2)">'+hEsc(l.po||'—')+'</td>'
       +'<td style="font-family:var(--mono);font-size:11px;color:var(--tx2);white-space:nowrap">'
@@ -7849,7 +7882,7 @@ function renderLogMgmt(){
       +'<button class="btn btn-outline btn-sm" onclick="toggleAllLogs(false)">선택 해제</button>'
       +'<button class="btn btn-outline btn-sm" style="color:var(--red);border-color:rgba(211,59,59,.3)" onclick="deleteSelectedLogs(this)">🗑 선택 삭제</button>'
     +'</span>'
-    +'<span style="margin-left:auto;font-size:12px;color:var(--tx3)">총 '+logs.length+'건</span>'
+    +'<span style="margin-left:auto;font-size:12px;color:var(--tx3)">'+(_rg?'<b style="color:var(--purple)">'+hEsc(LGP.label())+'</b> · ':'')+'총 '+logs.length+'건</span>'
     +'</div>'
     +'<div id="lg-scroll" onscroll="lgMore()" style="flex:1;min-height:0;overflow:auto;border:1px solid var(--border);border-radius:var(--r2);background:var(--white)"><table class="log-table" style="width:100%">'
     +(function(){
@@ -7861,10 +7894,101 @@ function renderLogMgmt(){
       return '<thead><tr><th style="width:28px"></th>'+cells+'<th>관리</th></tr></thead>';
     })()
     +'<tbody id="lg-tbody">'+rows+'</tbody></table></div>';
-  paintLogSel();
+  paintLogSel(); LGD.init(); LGD.anchor=-1;
   try{ spHighlight(document.getElementById('lg-tbody')); }catch(e){}
 }
 var LG_CHUNK=300, _lgRows=[], _lgShown=0, _lgRowOf=null;
+// ── 이력 기간 (v7.29) — 시작 시각 기준. 고른 단추(오늘 · 이번 주 …)만 기억하고 직접 넣은 날짜는 기억하지 않는다
+var LGP={KEY:'hs_lg_period_v1', k:'all', from:'', to:'',
+  ymd:function(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); },
+  preset:function(k){
+    var t=new Date(); t.setHours(0,0,0,0); var a=new Date(t), b=new Date(t);
+    if(k==='today'){}
+    else if(k==='yday'){ a.setDate(a.getDate()-1); b=new Date(a); }
+    else if(k==='week'){ var wd=(t.getDay()+6)%7; a.setDate(a.getDate()-wd); b=new Date(a); b.setDate(b.getDate()+6); }   // 월요일 시작
+    else if(k==='month'){ a=new Date(t.getFullYear(),t.getMonth(),1); b=new Date(t.getFullYear(),t.getMonth()+1,0); }
+    else if(k==='prev'){ a=new Date(t.getFullYear(),t.getMonth()-1,1); b=new Date(t.getFullYear(),t.getMonth(),0); }
+    else return ['',''];
+    return [LGP.ymd(a),LGP.ymd(b)];
+  },
+  set:function(k){ LGP.k=k; var r=LGP.preset(k); LGP.from=r[0]; LGP.to=r[1]; LGP.paint(); try{ localStorage.setItem(LGP.KEY,k); }catch(e){} renderLogMgmt(); },
+  custom:function(){
+    var f=(document.getElementById('lgp-from')||{}).value||'', t=(document.getElementById('lgp-to')||{}).value||'';
+    if(f&&t&&f>t){ var x=f; f=t; t=x; }   // 거꾸로 넣으면 바꿔 준다
+    LGP.from=f; LGP.to=t; LGP.k=(f||t)?'custom':'all'; LGP.paint(); renderLogMgmt();
+  },
+  // [시작 ms, 끝 ms) — 끝은 그날 다음 날 0시. 한쪽만 넣으면 그쪽만 건다
+  range:function(){
+    if(!LGP.from&&!LGP.to)return null;
+    var a=LGP.from?new Date(LGP.from+'T00:00:00').getTime():-Infinity;
+    var b=LGP.to?(new Date(LGP.to+'T00:00:00').getTime()+86400000):Infinity;
+    return [a,b];
+  },
+  label:function(){
+    var N={today:'오늘',yday:'어제',week:'이번 주',month:'이번 달',prev:'지난 달'};
+    var f=function(s){ return s?s.slice(2).replace(/-/g,'.'):''; };
+    var d=(LGP.from&&LGP.from===LGP.to)?f(LGP.from):(f(LGP.from)+' ~ '+f(LGP.to)).trim();
+    return N[LGP.k]?N[LGP.k]+' ('+d+')':d;
+  },
+  paint:function(){
+    document.querySelectorAll('#lgp-chips .sp-show-btn').forEach(function(b){ b.classList.toggle('on',b.dataset.k===LGP.k); });
+    var fe=document.getElementById('lgp-from'), te=document.getElementById('lgp-to');
+    if(fe){ fe.value=LGP.from; fe.classList.toggle('on',LGP.k==='custom'&&!!LGP.from); }
+    if(te){ te.value=LGP.to; te.classList.toggle('on',LGP.k==='custom'&&!!LGP.to); }
+  },
+  restore:function(){
+    if(LGP._r)return; LGP._r=1;
+    try{ var k=localStorage.getItem(LGP.KEY); if(k&&k!=='all'&&LGP.preset(k)[0]){ LGP.k=k; var r=LGP.preset(k); LGP.from=r[0]; LGP.to=r[1]; } }catch(e){}
+    LGP.paint();
+  }
+};
+// ── 체크칸 끌어서 여러 개 고르기 (마우스) · Shift+클릭 범위 (v7.29)
+//   첫 칸을 누른 상태(켜기/끄기)로 지나가는 줄을 모두 맞춘다. 빨리 끌어 건너뛴 줄도 채운다.
+//   폰(손가락)은 끌면 화면이 움직여야 하므로 원래대로 한 칸씩.
+var LGD={on:false, state:true, last:-1, anchor:-1, eat:false, timer:null, y:0,
+  rows:function(){ return [].slice.call(document.querySelectorAll('#lg-tbody tr')); },
+  idxOf:function(tr){ return LGD.rows().indexOf(tr); },
+  apply:function(i,j){
+    var rs=LGD.rows(), a=Math.min(i,j), b=Math.max(i,j);
+    for(var k=a;k<=b;k++){ var c=rs[k]&&rs[k].querySelector('.log-chk'); if(!c)continue;
+      c.checked=LGD.state; rs[k].classList.toggle('lg-on',LGD.state);
+      if(LGD.state)_selLogs.add(c.dataset.lid); else _selLogs.delete(c.dataset.lid); }
+    paintLogSel();
+  },
+  init:function(){
+    var host=document.getElementById('sp-log'); if(!host||host._lgd)return; host._lgd=1;
+    host.addEventListener('pointerdown',function(e){
+      if(e.pointerType&&e.pointerType!=='mouse')return; if(e.button!==0)return;
+      var td=e.target.closest&&e.target.closest('#lg-tbody td.lg-chk-td'); if(!td)return;
+      var tr=td.parentElement, c=tr.querySelector('.log-chk'); if(!c)return;
+      e.preventDefault();
+      var i=LGD.idxOf(tr);
+      if(e.shiftKey&&LGD.anchor>=0){ LGD.state=true; LGD.apply(LGD.anchor,i); }
+      else { LGD.state=!c.checked; LGD.apply(i,i); LGD.anchor=i; }
+      LGD.last=i; LGD.on=true; LGD.eat=true; LGD.y=e.clientY;
+      document.body.classList.add('lg-dragging');
+      // 끌다가 표 위·아래 끝에 닿으면 저절로 움직인다
+      clearInterval(LGD.timer);
+      LGD.timer=setInterval(function(){
+        var sc=document.getElementById('lg-scroll'); if(!LGD.on||!sc)return;
+        var r=sc.getBoundingClientRect(), d=0;
+        if(LGD.y>r.bottom-28)d=Math.min(24,LGD.y-(r.bottom-28)); else if(LGD.y<r.top+40)d=-Math.min(24,(r.top+40)-LGD.y);
+        if(d){ sc.scrollTop+=d; lgMore(); LGD.over(document.elementFromPoint(r.left+14,Math.max(r.top+42,Math.min(r.bottom-4,LGD.y)))); }
+      },40);
+    });
+    document.addEventListener('pointermove',function(e){ if(!LGD.on)return; LGD.y=e.clientY; LGD.over(document.elementFromPoint(e.clientX,e.clientY)); });
+    var end=function(){ if(!LGD.on)return; LGD.on=false; clearInterval(LGD.timer); document.body.classList.remove('lg-dragging'); setTimeout(function(){ LGD.eat=false; },0); };
+    document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end); window.addEventListener('blur',end);
+    // 누를 때 이미 바꿨으니, 뒤따르는 기본 클릭(한 번 더 뒤집기)은 막는다
+    host.addEventListener('click',function(e){ if(LGD.eat&&e.target.classList&&e.target.classList.contains('log-chk')){ e.preventDefault(); } },true);
+  },
+  over:function(el){
+    var tr=el&&el.closest&&el.closest('#lg-tbody tr'); if(!tr)return;
+    var i=LGD.idxOf(tr); if(i<0||i===LGD.last)return;
+    LGD.apply(LGD.last,i); LGD.last=i;
+  }
+};
+
 function lgMore(){
   var sc=document.getElementById('lg-scroll'), tb=document.getElementById('lg-tbody');
   if(!sc||!tb||!_lgRowOf||_lgShown>=_lgRows.length)return;
@@ -7877,7 +8001,8 @@ function lgMore(){
 function paintLogSel(){
   var n=_selLogs.size;
   var info=document.getElementById('lg-selinfo'), acts=document.getElementById('lg-selacts'), all=document.getElementById('lg-all');
-  if(info)info.innerHTML=n?'<b style="color:var(--purple)">'+n+'건 선택됨</b> <span style="color:var(--tx3)">· 📥 CSV 는 선택한 것만 내보냅니다</span>':'전체 선택';
+  if(info)info.innerHTML=n?'<b style="color:var(--purple)">'+n+'건 선택됨</b> <span style="color:var(--tx3)">· 📥 CSV 는 선택한 것만 내보냅니다</span>'
+    :'전체 선택 <span class="lg-tip" style="color:var(--tx3)">· 체크칸을 누른 채 끌면 여러 줄 · Shift+클릭은 범위</span>';
   if(acts)acts.style.display=n?'inline-flex':'none';
   if(all){
     var inList=0; _currentLogIds.forEach(function(id){ if(_selLogs.has(id))inList++; });
@@ -7885,10 +8010,12 @@ function paintLogSel(){
     all.indeterminate=inList>0&&inList<_currentLogIds.length;
   }
 }
-function toggleLogSel(id,checked){if(checked)_selLogs.add(id);else _selLogs.delete(id);paintLogSel();}
+function toggleLogSel(id,checked){if(checked)_selLogs.add(id);else _selLogs.delete(id);
+  var c=document.querySelector('#lg-tbody .log-chk[data-lid="'+id+'"]'); if(c){ var tr=c.closest('tr'); if(tr)tr.classList.toggle('lg-on',!!checked); }
+  paintLogSel();}
 function toggleAllLogs(checked){
   if(checked)_currentLogIds.forEach(function(id){_selLogs.add(id);});else _selLogs.clear();
-  document.querySelectorAll('#lg-tbody .log-chk').forEach(function(c){ c.checked=checked; });
+  document.querySelectorAll('#lg-tbody .log-chk').forEach(function(c){ c.checked=checked; var tr=c.closest('tr'); if(tr)tr.classList.toggle('lg-on',checked); });
   paintLogSel();
 }
 // 이력 지우기 — 확인 창에 지울 줄을 보여 주고, 서버에서 지워진 것만 화면에서 뺀다.
@@ -11676,6 +11803,7 @@ var AUTH={
   showApp:function(){
     var ov=document.getElementById('auth-ovl');if(ov)ov.style.display='none';
     try{ SPV.restore(); SPR.paint(); }catch(e){}
+    try{ LGP.restore(); }catch(e){}
     try{if(isMobile){setPage('scan');}else{setPage('status');refreshSpTab();}}catch(e){}
     this.applyRole();
     restoreNavGroups();
