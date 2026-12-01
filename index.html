@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>하네스 공정관리 v7.29</title>
+<title>하네스 공정관리 v7.31</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
@@ -762,7 +762,7 @@ body:not(.role-worker) .worker-only{display:none!important}
 <div id="manual-ovl" class="po-ovl hidden">
   <div class="po-box" style="max-width:640px;max-height:90vh;overflow-y:auto">
     <div class="po-hd" style="position:sticky;top:0;z-index:1">
-      <div class="po-hd-title">📖 사용자 매뉴얼 <span style="font-size:11px;opacity:.6">v7.29</span></div>
+      <div class="po-hd-title">📖 사용자 매뉴얼 <span style="font-size:11px;opacity:.6">v7.31</span></div>
       <button class="po-hd-x" onclick="document.getElementById('manual-ovl').classList.add('hidden')">×</button>
     </div>
     <div id="manual-body" style="padding:0 18px 18px"></div>
@@ -882,7 +882,7 @@ body:not(.role-worker) .worker-only{display:none!important}
     </div>
       <div class="sb-ver">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-        <div class="sb-ver-num" onclick="showVersionModal()" title="버전 이력">v7.29 <span style="opacity:.5;font-size:9px">이력</span></div>
+        <div class="sb-ver-num" onclick="showVersionModal()" title="버전 이력">v7.31 <span style="opacity:.5;font-size:9px">이력</span></div>
         <div id="sb-conn-badge" title="DB 연결상태" style="font-size:9px;font-family:var(--mono);padding:2px 8px;border-radius:10px;background:rgba(37,99,235,.08);color:rgba(37,99,235,.6)">⟳ 연결중</div>
       </div>
       <div id="au-userbox" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--tx3);display:none;align-items:center;justify-content:space-between;gap:6px">
@@ -2152,7 +2152,7 @@ var H_STEPS_DEFAULT=[
   {id:'포장', icon:'📦', color:'#d43b3b', desc:'포장 완료 후'},
   {id:'출하', icon:'🚚', color:'#0f766e', desc:'출하 완료'},
 ];
-var H_STEPS=JSON.parse(localStorage.getItem('hs_steps')||'null')||H_STEPS_DEFAULT.map(function(s){return Object.assign({},s);});
+var H_STEPS=cleanSteps(JSON.parse(localStorage.getItem('hs_steps')||'null'))||H_STEPS_DEFAULT.map(function(s){return Object.assign({},s);});
 (function(){var ren={'압착':'제작','조립':'납땜&조립'};var chg=false;
 H_STEPS.forEach(function(s){if(ren[s.id]){s.id=ren[s.id];chg=true;}});
 if(!localStorage.getItem('hs_mig_sj1')&&!H_STEPS.some(function(s){return s.id==='납땜&조립';})){
@@ -2171,6 +2171,19 @@ if(!localStorage.getItem('hs_mig_ship1')){
   localStorage.setItem('hs_mig_ship1','1');
 }
 if(chg)localStorage.setItem('hs_steps',JSON.stringify(H_STEPS));})();
+// 화면에 찍는 값은 hEsc 로, 공정 이름·색은 여기서 한 번 걸러 쓴다 (v7.30 — 이름에 넣은 코드가 화면에서 실행되던 것)
+function cleanSteps(list){
+  if(!Array.isArray(list))return list;
+  var t=function(v){ return typeof v==='string'?v.replace(/[<>"'`\\]/g,''):v; };
+  list.forEach(function(s){
+    if(!s||typeof s!=='object')return;
+    ['id','name','icon','desc','code','label'].forEach(function(k){ if(s[k]!=null)s[k]=t(s[k]); });
+    if(s.color!=null&&!/^#[0-9a-f]{3,8}$/i.test(s.color))s.color='#64748b';
+    if(Array.isArray(s.steps))cleanSteps(s.steps);
+  });
+  return list;
+}
+function okRow(x){ return !!x&&!/[<>"'`\\\s]/.test(String(x.id==null?'':x.id)); }   // 고유번호에 이런 글자가 있으면 우리가 만든 줄이 아니다
 function migrateLogSteps(){var ren={'압착':'제작','조립':'납땜&조립'};var chg=[];
 (HS.logs||[]).forEach(function(l){if(ren[l.process]){l.process=ren[l.process];chg.push(l);}});return chg;}   // 바뀐 기록만 돌려준다
 // 공정명 개편 마이그레이션 (압착·조립 → 제작·납땜&조립, 제조 요청 2026-07)
@@ -2200,7 +2213,7 @@ function saveHSteps(){
   }
 }
 
-var H_STEP_TYPES=JSON.parse(localStorage.getItem('hs_step_types')||'null')||[{code:'A',name:'기본 (A형)',steps:null}];
+var H_STEP_TYPES=cleanSteps(JSON.parse(localStorage.getItem('hs_step_types')||'null'))||[{code:'A',name:'기본 (A형)',steps:null}];
 (function(){
   if(!H_STEP_TYPES.some(function(t){return t.code==='B';})){
     H_STEP_TYPES.push({code:'B',name:'세분화 (B형)',steps:[
@@ -2237,6 +2250,7 @@ function getStepsForType(typeCode){
   return t.steps;
 }
 function saveHStepTypes(){
+  cleanSteps(H_STEP_TYPES);
   localStorage.setItem('hs_step_types',JSON.stringify(H_STEP_TYPES));
   var sb=getSB();
   if(sb){
@@ -2259,7 +2273,8 @@ function setStab(tab){
 function allStepDefs(){
   var seen={},out=[];
   function add(list){(list||[]).forEach(function(s){if(s&&s.id&&!seen[s.id]){seen[s.id]=1;out.push({id:s.id,icon:s.icon,color:s.color,desc:s.desc});}});}
-  add((typeof _editSteps!=='undefined'&&_editSteps&&_editSteps.length)?_editSteps:H_STEPS);
+  add(_editSteps);
+  add(H_STEPS);   // 체크를 끈 공정도 다시 켤 수 있게
   (H_STEP_TYPES||[]).forEach(function(t){add(t.steps);});
   return out;
 }
@@ -2267,7 +2282,7 @@ function renderTypeList(){
   var el=document.getElementById('type-list');if(!el)return;
   el.innerHTML=H_STEP_TYPES.map(function(t,ti){
     var isA=t.code==='A';
-    var stepsForType=isA?H_STEPS:(t.steps||H_STEPS);
+    var stepsForType=isA?_editSteps:(t.steps||H_STEPS);
     var _pool=allStepDefs();
     var checkboxes=_pool.map(function(s){
       var checked=stepsForType.some(function(ts){return ts.id===s.id;});
@@ -2279,8 +2294,8 @@ function renderTypeList(){
     }).join('');
     return '<div style="padding:10px 16px;border-bottom:1px solid var(--border)">'
       +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">'
-        +'<span style="font-size:13px;font-weight:700;font-family:var(--mono);background:var(--blue);color:#fff;padding:2px 10px;border-radius:4px">'+t.code+'</span>'
-        +'<span style="font-size:13px;font-weight:600;color:var(--tx)">'+t.name+'</span>'
+        +'<span style="font-size:13px;font-weight:700;font-family:var(--mono);background:var(--blue);color:#fff;padding:2px 10px;border-radius:4px">'+hEsc(t.code)+'</span>'
+        +'<span style="font-size:13px;font-weight:600;color:var(--tx)">'+hEsc(t.name)+'</span>'
         +(isA?'<span style="font-size:10px;color:var(--tx3);margin-left:4px">(기본 공정 고정)</span>':'')
         +(!isA?'<button onclick="removeStepType('+ti+')" style="margin-left:auto;border:none;background:none;color:var(--tx3);cursor:pointer;font-size:14px;padding:2px 5px;border-radius:4px" onmouseover="this.style.color=\'var(--red)\'" onmouseout="this.style.color=\'var(--tx3)\'">✕</button>':'')
       +'</div>'
@@ -2294,18 +2309,22 @@ function toggleTypeStep(cb){
   var t=H_STEP_TYPES[ti];
   if(!t)return;
   var pool=allStepDefs();
-  var orderIdx=function(id){var k=pool.findIndex(function(s){return s.id===id;});return k<0?999:k;};
+  var _ord=H_STEPS.map(function(s){return s.id;});   // 저장된 순서를 먼저 따른다
+  var orderIdx=function(id){var k=_ord.indexOf(id); if(k>=0)return k; k=pool.findIndex(function(s){return s.id===id;});return k<0?999:500+k;};
   var def=pool.find(function(s){return s.id===sid;});
   if(t.code==='A'){
-    // A형 = 기본 공정(H_STEPS) 직접 편집
-    if(sid===(H_STEPS[0]&&H_STEPS[0].id)){renderTypeList();return;} // 출도 잠금
-    if(cb.checked){ if(def&&!H_STEPS.some(function(s){return s.id===sid;})) H_STEPS.push(Object.assign({},def)); }
-    else { if(H_STEPS.length>1) H_STEPS=H_STEPS.filter(function(s){return s.id!==sid;}); }
-    H_STEPS.sort(function(a,b){return orderIdx(a.id)-orderIdx(b.id);});
-    if(typeof _editSteps!=='undefined') _editSteps=H_STEPS.map(function(s){return Object.assign({},s);});
-    saveHSteps();
-    if(typeof renderStepList==='function')renderStepList();
-    renderTypeList();renderStatus();
+    // A형 = 기본 공정. [저장] 을 누를 때 저장된다 (v7.31 — 예전에는 체크만 해도 바로 전 현장에 반영됐다)
+    if(sid===(_editSteps[0]&&_editSteps[0].id)){renderTypeList();return;} // 출도 잠금
+    if(cb.checked){
+      if(def&&!_editSteps.some(function(s){return s.id===sid;})){
+        // 저장된 순서에서 바로 앞 공정 뒤에 끼운다 — 손으로 바꾼 다른 공정 순서는 건드리지 않는다
+        var at=_editSteps.length, k=_ord.indexOf(sid);
+        if(k>=0){ at=1; for(var q=k-1;q>=0;q--){ var f=_editSteps.findIndex(function(s){return s.id===_ord[q];}); if(f>=0){ at=f+1; break; } } }
+        _editSteps.splice(at,0,Object.assign({},def));
+      }
+    }
+    else { if(_editSteps.length>1) _editSteps=_editSteps.filter(function(s){return s.id!==sid;}); }
+    renderStepList();renderTypeList();
     return;
   }
   if(!t.steps) t.steps=H_STEPS.map(function(s){return Object.assign({},s);});
@@ -2315,7 +2334,6 @@ function toggleTypeStep(cb){
     t.steps=t.steps.filter(function(s){return s.id!==sid;});
   }
   t.steps.sort(function(a,b){return orderIdx(a.id)-orderIdx(b.id);});
-  saveHStepTypes();
   renderTypeList();
 }
 function addStepType(){
@@ -2340,9 +2358,20 @@ async function removeStepType(ti){
 /* (v7.27) 안 쓰는 함수 openManual 제거 */
 /* (v7.27) 안 쓰는 함수 openManualOld 제거 */
 
-function openStepSettings(){
+// 저장하지 않고 나가면 공정 구분도 원래대로
+var _typesSnap=null;
+function restoreTypes(){ if(_typesSnap===null)return; H_STEP_TYPES=JSON.parse(_typesSnap); _typesSnap=null; }
+async function openStepSettings(){
+  restoreTypes();
+  var sb=getSB();
+  if(sb)await Promise.race([loadSettings(sb),sleep(2500)]);   // 서버 값을 먼저 받는다 (느리면 2.5초까지만 기다리고 지금 값으로)
+  _openSteps();
+}
+function _openSteps(){
+  _typesSnap=JSON.stringify(H_STEP_TYPES);
   _editSteps=H_STEPS.map(function(s){return Object.assign({},s);});
   renderStepList();
+  renderTypeList();
   setPage('stepset');
 }
 function closeStepSettings(){
@@ -2363,8 +2392,8 @@ function renderStepList(){
       +'</div>'
       +'<div onclick="openIconPalette(this,'+i+')" title="클릭: 아이콘 선택" style="width:26px;height:26px;border-radius:6px;background:'+s.color+'18;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;cursor:pointer;user-select:none">'+s.icon+'</div>'
       +'<div style="flex:1;min-width:0">'
-        +'<input data-sidx="'+i+'" data-field="id" value="'+s.id+'" onchange="updateEditStep(this)" style="font-size:13px;font-weight:700;color:var(--tx);border:none;background:transparent;outline:none;width:100%;padding:1px 0;border-bottom:1.5px solid transparent" onfocus="this.style.borderColor=\'var(--purple)\'" onblur="this.style.borderColor=\'transparent\'" '+(isFirst?'readonly':'')+'>'
-        +'<input data-sidx="'+i+'" data-field="desc" value="'+s.desc+'" onchange="updateEditStep(this)" style="font-size:11px;color:var(--tx3);border:none;background:transparent;outline:none;width:100%;padding:1px 0;margin-top:1px;border-bottom:1.5px solid transparent" onfocus="this.style.borderColor=\'var(--purple)\'" onblur="this.style.borderColor=\'transparent\'" placeholder="설명">'
+        +'<input data-sidx="'+i+'" data-field="id" value="'+hEsc(s.id)+'" onchange="updateEditStep(this)" style="font-size:13px;font-weight:700;color:var(--tx);border:none;background:transparent;outline:none;width:100%;padding:1px 0;border-bottom:1.5px solid transparent" onfocus="this.style.borderColor=\'var(--purple)\'" onblur="this.style.borderColor=\'transparent\'" '+(isFirst?'readonly':'')+'>'
+        +'<input data-sidx="'+i+'" data-field="desc" value="'+hEsc(s.desc)+'" onchange="updateEditStep(this)" style="font-size:11px;color:var(--tx3);border:none;background:transparent;outline:none;width:100%;padding:1px 0;margin-top:1px;border-bottom:1.5px solid transparent" onfocus="this.style.borderColor=\'var(--purple)\'" onblur="this.style.borderColor=\'transparent\'" placeholder="설명">'
       +'</div>'
       +'<input type="color" value="'+s.color+'" data-sidx="'+i+'" data-field="color" onchange="updateEditStep(this)" style="width:30px;height:30px;border:1.5px solid var(--border);border-radius:6px;cursor:pointer;padding:1px;flex-shrink:0">'
       +'<button onclick="removeStep('+i+')" style="border:none;background:none;cursor:pointer;color:var(--tx3);font-size:17px;padding:4px 6px;border-radius:5px;flex-shrink:0" '+(isFirst?'disabled':'')+' onmouseover="if(!this.disabled)this.style.color=\'var(--red)\'" onmouseout="this.style.color=\'var(--tx3)\'">✕</button>'
@@ -2431,9 +2460,10 @@ function addStep(){
 function saveSteps(){
   var invalid=_editSteps.filter(function(s){return !s.id.trim();});
   if(invalid.length){toast('공정명이 비어있는 항목이 있습니다','err');return;}
-  H_STEPS=_editSteps.map(function(s){return Object.assign({},s);});
+  H_STEPS=cleanSteps(_editSteps.map(function(s){return Object.assign({},s);}));
   saveHSteps();
   saveHStepTypes();
+  _typesSnap=null;
   closeStepSettings();
   renderStatus();
   renderScanSteps&&renderScanSteps();
@@ -2508,6 +2538,7 @@ function showSyncWarn(msg){
 }
 function clearSyncWarn(){
   if(!_syncErr)return;
+  if(outboxCount())return;      // 아직 못 보낸 것이 있으면 끄지 않는다
   _syncErr=false;
   var el=document.getElementById('sync-warn');if(el)el.style.display='none';
   setBadge('ok');
@@ -2519,6 +2550,107 @@ var AUTO_POLL_MS=60000;      // 확인 주기 (1분)
 var AUTO_IDLE_MS=15000;      // 마지막 손댄 뒤 이만큼 지나야 갱신한다
 var _autoPoll={t:null,sig:'',pending:false,last:0};
 function _autoTouch(){ _autoPoll.last=Date.now(); }
+// ── 바뀐 것만 받기 (v7.31) ──
+//   두 표에 updated_at 칸이 있을 때만 켜진다 (없으면 예전처럼 건수가 바뀌면 전부 다시 받는다).
+//   1분마다 「마지막으로 받은 뒤 바뀐 줄」 만 받으므로 다른 폰이 공정을 「끝냄」 만 해도 보인다.
+//   지워진 줄은 건수로 안다 — 두 번 연달아 안 맞으면 전부 다시 받는다.
+var DELTA={on:false,busy:false,miss:0,gen:0,ids:{},since:{},gone:{},own:{},lastFull:0,n:0,
+  TB:['harness_orders','harness_logs'],
+  _max:function(t,rows){ var m=DELTA.since[t]||''; rows.forEach(function(r){ if(r.updated_at&&(!m||Date.parse(r.updated_at)>Date.parse(m)))m=r.updated_at; }); DELTA.since[t]=m; },
+  // 전부 받은 뒤 — 어디까지 받았는지 적어 둔다
+  arm:function(all){
+    DELTA.gen++; DELTA.miss=0; DELTA.since={}; DELTA.ids={};
+    DELTA.TB.forEach(function(t){ DELTA.ids[t]=new Set(all[t].map(function(r){ return r.id; })); DELTA._max(t,all[t]); });
+    DELTA.on=DELTA.TB.every(function(t){ return all[t].length&&!!all[t][0].updated_at; });
+  },
+  // 이 기기에서 지운 줄 — 늦게 온 응답이 되살리지 않게 5분 기억한다
+  forget:function(t,ids){ ids.forEach(function(x){ DELTA.gone[x]=Date.now(); if(DELTA.ids[t])DELTA.ids[t].delete(x); }); },
+  unforget:function(t,ids){ ids.forEach(function(x){ delete DELTA.gone[x]; if(DELTA.ids[t])DELTA.ids[t].add(x); }); },
+  // 이 기기에서 방금 고친 줄 — 그 전에 떠난 조회가 옛 값으로 덮지 않게
+  touch:function(ids){ var t=Date.now(); ids.forEach(function(x){ DELTA.own[x]=t; }); },
+  full:function(){ if(Date.now()-DELTA.lastFull<300000)return false; DELTA.lastFull=Date.now(); DELTA.miss=0; hsLoad(); return true; },
+  _rows:async function(sb,t){
+    var out=[], from=new Date(Date.parse(DELTA.since[t])-120000).toISOString();   // 겹쳐서 2분 앞부터 — 늦게 들어온 줄을 놓치지 않게
+    for(var pg=0;pg<10;pg++){
+      var r=await sb.from(t).select('*').gt('updated_at',from).order('updated_at',{ascending:true}).order('id',{ascending:true}).range(pg*1000,pg*1000+999);
+      if(!r||r.error)return r||{error:{message:'응답 없음'}};
+      out=out.concat(r.data||[]);
+      if((r.data||[]).length<1000)return {data:out,error:null};
+    }
+    return {data:out,error:null,more:true};
+  },
+  // 바뀐 줄을 받아 넣는다. 돌려주는 값: null(못 받음) · {changed:n, full:true(전부 다시 받아야 함)}
+  pull:async function(withCount){
+    if(!DELTA.on||DELTA.busy)return null;
+    var sb=getSB(); if(!sb)return null;
+    DELTA.busy=true;
+    try{
+      var gen=DELTA.gen, t0=Date.now();
+      var qs=DELTA.TB.map(function(t){ return DELTA._rows(sb,t); });
+      if(withCount)DELTA.TB.forEach(function(t){ qs.push(sb.from(t).select('id',{count:'exact',head:true})); });
+      var rs=await Promise.all(qs);
+      if(gen!==DELTA.gen)return null;                       // 그사이 전부 다시 받았다
+      if(rs.some(function(r){ return !r||r.error; })){
+        if(rs.some(function(r){ return r&&r.error&&/updated_at/.test(r.error.message||''); }))DELTA.on=false;
+        return null;
+      }
+      if(rs[0].more||rs[1].more)return {changed:0,full:true};
+      var changed=DELTA._put('harness_orders',rs[0].data||[],'orders',t0)+DELTA._put('harness_logs',rs[1].data||[],'logs',t0);
+      if(changed){
+        var mg=migrateLogSteps(); if(mg.length)hsSaveLogs(mg);
+        outboxMerge(); hsDataChanged();
+        safeCache('hs_orders',HS.orders); safeCache('hs_logs',HS.logs);
+      }
+      var full=false;
+      if(withCount){
+        var bad=DELTA.TB.some(function(t,i){ return typeof rs[2+i].count==='number'&&rs[2+i].count!==DELTA.ids[t].size; });
+        DELTA.miss=bad?DELTA.miss+1:0;
+        if(DELTA.miss>=2)full=true;
+      }
+      return {changed:changed,full:full};
+    }catch(e){ console.warn('바뀐 것 받기 실패',e); return null; }
+    finally{ DELTA.busy=false; }
+  },
+  _put:function(t,rows,kind,t0){
+    var list=HS[kind], map=new Map(), n=0, ob=outboxGet(), hold={};
+    list.forEach(function(x){ map.set(x.id,x); });
+    ob[kind].forEach(function(x){ hold[x.id]=1; });          // 이 기기에서 아직 못 보낸 것이 더 새 것
+    rows.forEach(function(r){
+      if(DELTA.gone[r.id]&&Date.now()-DELTA.gone[r.id]<300000)return;
+      DELTA.ids[t].add(r.id);
+      if(!okRow(r)||hold[r.id]||(kind==='orders'&&_ordWait[r.id])||DELTA.own[r.id]>t0-8000)return;   // 건너뛴 줄은 다음 1분에 다시 온다
+      if(kind==='orders'&&r.customer)r.customer=canonCustomer(r.customer);
+      var ex=map.get(r.id);
+      if(!ex){ list.unshift(r); map.set(r.id,r); n++; }
+      else if(ex.updated_at!==r.updated_at){
+        // 값이 정말 다를 때만 「바뀜」 — 내가 방금 저장한 것이 돌아온 것은 세지 않는다
+        var diff=Object.keys(r).some(function(k){ if(k==='updated_at')return false; var a=ex[k],c=r[k]; if(a==null||a===false)a=''; if(c==null||c===false)c=''; return String(a)!==String(c)&&!(/_at$/.test(k)&&Date.parse(a)===Date.parse(c)); });
+        Object.assign(ex,r); if(diff)n++;
+      }
+    });
+    DELTA._max(t,rows);
+    return n;
+  },
+  // 1분마다
+  tick:async function(pgId){
+    outboxSoon();                                             // 밀린 저장이 있으면 다시 보내 본다
+    if(++DELTA.n%5===0)loadSettings(getSB());                 // 공정 설정은 5분마다
+    if(pgId==='pg-scan'){                                     // 스캔 화면: 조용히 자료만 맞춘다
+      if(ASK._res||_scanBusyAt)return;
+      var s=await DELTA.pull(false);
+      if(s&&s.full&&!ASK._res&&!_scanBusyAt)DELTA.full();
+      return;
+    }
+    var r=await DELTA.pull(true);
+    if(r&&r.full&&DELTA.full()){ _autoPoll.pending=false; hideAutoNew(); return; }
+    if(r&&r.changed){ _autoPoll.pending=true; try{ if(AUTH.isAdmin())almPaintBadge(); }catch(e){} }
+    if(!_autoPoll.pending)return;
+    var cur=document.querySelector('.page:not(.hidden)');
+    if(!cur||cur.id!=='pg-status'||ASK._res||(_selOrders&&_selOrders.size))return;   // 받는 사이 손댔으면 다음 차례에
+    if(_spTab==='log'||Date.now()-_autoPoll.last<AUTO_IDLE_MS){ showAutoNew(); return; }   // 이력 표는 보던 자리가 풀리므로 단추로만
+    _autoPoll.pending=false; hideAutoNew(); refreshSpTab();
+  }
+};
 function startAutoRefresh(){
   if(_autoPoll.t)return;
   // 사람이 손댄 시각을 기억한다
@@ -2529,12 +2661,14 @@ function startAutoRefresh(){
     try{
       if(document.hidden)return;                    // 다른 탭을 보고 있으면 건너뜀
       var pg=document.querySelector('.page:not(.hidden)');
+      if(pg&&pg.id==='pg-scan'&&DELTA.on){ await DELTA.tick('pg-scan'); return; }
       if(!pg||pg.id!=='pg-status')return;           // 공정현황 화면일 때만
       if(_selOrders&&_selOrders.size)return;        // 일괄 선택 중이면 방해 금지
       // 검색·편집 중이면 미룬다
       var ae=document.activeElement;
       if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
       if(document.querySelector('.po-ovl:not(.hidden)'))return;   // 모달이 열려 있으면
+      if(DELTA.on){ await DELTA.tick('pg-status'); return; }
       var sb=getSB();if(!sb)return;
       var _rr=await Promise.all([sb.from('harness_orders').select('id',{count:'exact',head:true}),
                                  sb.from('harness_logs').select('id',{count:'exact',head:true})]);
@@ -2555,7 +2689,7 @@ function showAutoNew(){
   if(document.getElementById('auto-new'))return;
   var d=document.createElement('button');
   d.id='auto-new';
-  d.onclick=function(){ hsLoad(); _autoPoll.pending=false; hideAutoNew(); };
+  d.onclick=function(){ _autoPoll.pending=false; hideAutoNew(); if(DELTA.on)refreshSpTab(); else hsLoad(); };
   d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:600;'
     +'background:var(--purple);color:#fff;border:none;border-radius:22px;padding:10px 18px;'
     +'font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;'
@@ -2603,7 +2737,69 @@ function hsLogRow(l){
           started_at:l.started_at||null,ended_at:l.ended_at||null,duration_min:(l.duration_min!=null?l.duration_min:null),
           result:l.result||null};
 }
-async function hsSaveOrders(only){
+// ── 수주의 바뀐 칸만 저장 (v7.30) ──
+//   예전에는 작업중단 하나를 걸어도 그 수주의 모든 칸을 보냈다. 아침에 켜 둔 폰이 그러면
+//   그사이 사무실에서 바꾼 납기·완료·공정구분이 폰의 옛 값으로 되돌아갔다.
+//   새로 등록하는 건만 hsSaveOrders, 이미 있는 건을 고칠 때는 이것을 쓴다.
+var _ordWait={};   // 수주별로 먼저 보낸 것 — 같은 건은 차례로 보낸다 (등록보다 수정이 먼저 닿지 않게)
+function _ordHold(ids,p){
+  ids.forEach(function(id){ _ordWait[id]=p; });
+  var off=function(){ ids.forEach(function(id){ if(_ordWait[id]===p)delete _ordWait[id]; }); };
+  p.then(off,off);
+  return p;
+}
+function hsPatchOrders(list,fields){
+  hsDataChanged();
+  safeCache('hs_orders',HS.orders);
+  list=(list||[]).filter(function(o){ return o&&o.id; });
+  if(!list.length)return Promise.resolve();
+  var items=list.map(function(o){
+    var row=hsOrderRow(o), p={}; fields.forEach(function(f){ p[f]=row[f]; });
+    return {id:o.id,patch:p};
+  });
+  var ids=items.map(function(x){ return x.id; });
+  DELTA.touch(ids);
+  var before=ids.map(function(id){ return _ordWait[id]; }).filter(Boolean);
+  outboxPutPatch(items,true);
+  return _ordHold(ids,_patchSend(items,before));
+}
+async function _patchSend(items,before){
+  if(before.length)await Promise.all(before);
+  var sb=getSB();
+  if(!sb){ patchWarn(); return; }
+  // 등록 자체가 아직 못 간 건은 등록 뒤에 보내야 한다 (지금 보내면 조용히 사라진다)
+  var notYet={}; outboxGet().orders.forEach(function(o){ notYet[o.id]=1; });
+  if(items.some(function(x){ return notYet[x.id]; }))patchWarn();
+  var groups={};
+  items.forEach(function(x){ if(notYet[x.id])return; var k=JSON.stringify(x.patch); (groups[k]=groups[k]||[]).push(x); });
+  var jobs=[];
+  Object.keys(groups).forEach(function(k){ for(var i=0;i<groups[k].length;i+=200)jobs.push(groups[k].slice(i,i+200)); });
+  var missing=0;
+  for(var j=0;j<jobs.length;j+=8){
+    await Promise.all(jobs.slice(j,j+8).map(async function(ch){
+      try{
+        var r=await sb.from('harness_orders').update(ch[0].patch,{count:'exact'}).in('id',ch.map(function(x){ return x.id; }));
+        if(r&&r.error){
+          console.warn('orders patch err',r.error);
+          if(permErr(r.error)){ outboxDropPatch(ch); saveFail('수정',r.error); } else patchWarn();
+          return;
+        }
+        if(r&&typeof r.count==='number'&&r.count<ch.length){
+          if(!await hasSession(sb)){ patchWarn(); toast('로그인이 풀렸습니다 — 다시 로그인하면 저장됩니다','err'); return; }
+          missing+=ch.length-r.count;
+        }
+        outboxDropPatch(ch);
+        outboxSoon();
+      }catch(e){ console.warn('orders patch err',e); patchWarn(); }
+    }));
+  }
+  if(missing)toast('⚠ '+missing+'건은 서버에 없어 저장되지 않았습니다 (지워진 건일 수 있습니다). 새로고침해서 확인하세요','err');
+}
+function hsSaveOrders(only){
+  var p=_hsSaveOrders(only);
+  return (Array.isArray(only)&&only.length)?_ordHold(only.map(function(o){ return o.id; }),p):p;
+}
+async function _hsSaveOrders(only){
   hsDataChanged();
   safeCache('hs_orders',HS.orders);
   const sb=getSB();
@@ -2649,6 +2845,7 @@ async function hsSaveOrders(only){
 }
 
 async function hsSaveLogs(only){
+  if(Array.isArray(only))DELTA.touch(only.map(function(l){return l.id;}));
   hsDataChanged();
   safeCache('hs_logs',HS.logs);
   const sb=getSB();
@@ -2671,7 +2868,7 @@ async function hsSaveLogs(only){
         else{ outboxDrop('logs',_rows); clearSyncWarn(); }
       }
     }
-    else{ outboxDrop('logs',_rows); clearSyncWarn(); }
+    else{ outboxDrop('logs',_rows); clearSyncWarn(); outboxSoon(); }
   }catch(e){console.warn('logs sync err',e);outboxPut('logs',_q);}
 }
 
@@ -2701,7 +2898,8 @@ async function archiveDeletedOrders(orders, via, reason){
 async function hsDeleteLog(id){
   safeCache('hs_logs',HS.logs);
   const sb=getSB();if(!sb)return;
-  try{ var _r=await sb.from('harness_logs').delete().eq('id',id); if(_r&&_r.error)toast('서버에서 기록을 지우지 못했습니다: '+_r.error.message,'err'); }catch(e){ toast('서버에서 기록을 지우지 못했습니다','err'); }
+  DELTA.forget('harness_logs',[id]);
+  try{ var _r=await sb.from('harness_logs').delete().eq('id',id); if(_r&&_r.error){ DELTA.unforget('harness_logs',[id]); toast('서버에서 기록을 지우지 못했습니다: '+_r.error.message,'err'); } }catch(e){ toast('서버에서 기록을 지우지 못했습니다','err'); }
 }
 
 
@@ -3763,7 +3961,7 @@ WOC.paintDup=function(){
           +'<td style="padding:6px 10px;font-family:var(--mono);font-size:11.5px;color:var(--blue)">'+hEsc(o.po||'—')
             +((o.ord_ln||o.del_ln)?' <span style="color:var(--tx3)">'+hEsc(o.ord_ln||'-')+'/'+hEsc(o.del_ln||'-')+'</span>':'')+'</td>'
           +'<td style="padding:6px 10px;color:var(--tx2)">'+hEsc(o.project||'—')+'</td>'
-          +'<td style="padding:6px 10px;text-align:right;font-family:var(--mono)">'+(o.qty||1)+'</td>'
+          +'<td style="padding:6px 10px;text-align:right;font-family:var(--mono)">'+(parseInt(o.qty,10)||1)+'</td>'
           +'<td style="padding:6px 10px;font-family:var(--mono);font-size:11.5px;color:var(--tx2)">'+hEsc(normDueToISO(o.due)||'—')+'</td></tr>';
       }).join('')
       +'</tbody></table></div>'):'')
@@ -4114,7 +4312,7 @@ MAN.PAGES.scan=function(){
         '<b>작업자</b> 칸을 확인합니다. 로그인 이름이 자동으로 들어갑니다. 다른 사람 대신 찍을 때만 고치세요.',
         '<b>공정 선택</b>에서 지금 끝낸 공정을 누릅니다 (재단·제작·검사…).',
         '<b>[📷 카메라로 스캔]</b> 을 누르고 작업지시서의 QR 을 찍습니다. PC 는 USB 스캐너로 찍어도 됩니다.',
-        '<b>초록 화면</b>이 뜨면 기록된 것입니다. 소리·진동도 같이 옵니다.',
+        '<b>초록 화면</b>이 뜨면 기록된 것입니다. 소리·진동도 같이 옵니다. QR 을 계속 비추고 있어도 <b>한 번만</b> 기록됩니다.',
         '같은 공정이면 공정을 다시 고르지 않고 <b>다음 QR 만 계속</b> 찍으면 됩니다.'
       ])+MAN.tip('스캔 화면의 <b>💡 안내</b> 를 누르면 이 순서를 화면 위에서 다시 짚어 줍니다.','info')+MAN.tip('QR 을 먼저 찍고 공정을 나중에 누르면 <b>기록되지 않습니다</b>. 공정을 누른 뒤 QR 을 한 번 더 찍으세요.','warn')})
   + MAN.card({ic:'📋',t:'출도는 언제 찍나',tone:'purple',
@@ -4124,7 +4322,7 @@ MAN.PAGES.scan=function(){
       ])})
   + MAN.card({ic:'🔎',t:'어디까지 됐는지 보려면',tone:'purple',
       body:MAN.bul([
-        '<b>공정을 고르지 않고</b> 작업지시서 QR 을 찍으면 기록 없이 <b>조회만</b> 합니다. 고객사 · PO · 납기와, 어느 공정을 누가 언제 찍었는지 나옵니다.',
+        '<b>공정을 고르지 않고</b> 작업지시서 QR 을 찍으면 기록 없이 <b>조회만</b> 합니다 (카메라로 찍어도 카드가 남습니다). 고객사 · PO · 납기와, 어느 공정을 누가 언제 찍었는지 나옵니다.',
         '고른 공정을 <b>한 번 더 누르면 선택이 풀립니다</b>.',
         '폰 [현황] 에서는 위 검색칸에 도번 · PO · 고객사를 치고, 카드의 <b>[공정 ▾]</b> 을 누르면 공정별로 누가 언제 찍었는지 펼쳐집니다. 카드의 띠는 칸 하나가 공정 하나입니다 (보라 = 끝남 · 주황 = 하는 중).'
       ])})
@@ -4355,7 +4553,7 @@ MAN.PAGES.trouble=function(){
       body:MAN.bul([
         '<b>삭제</b> — 화면에서는 복구되지 않습니다.',
         '기초재고 <b>일괄 업로드</b>는 [되돌리기] 로 바로 전 상태까지만 돌아갑니다.',
-        '같은 건을 두 사람이 동시에 고치면 <b>나중에 저장한 쪽</b>이 남습니다.'
+        '같은 건의 <b>같은 칸</b>을 두 사람이 동시에 고치면 <b>나중에 저장한 쪽</b>이 남습니다. 서로 다른 칸은 둘 다 남습니다.'
       ])+MAN.tip('지우기 전에 그 건에 <b>진행 기록이 있는지</b> 꼭 보세요. 기록이 있으면 지우지 말고 값만 고치세요.','warn')}):'')
   + MAN.card({ic:'📞',t:'그래도 안 되면',
       body:MAN.bul([
@@ -4536,6 +4734,12 @@ function almPaintBadge(){
 }
 
 
+// 폰 카드 목록이 비었을 때 (예전에는 거르기 전 카드가 그대로 남았다)
+function mobEmpty(key,id,msg){
+  var m=document.getElementById(id); if(!m)return;
+  if(LZ.st[key]&&LZ.st[key].io)LZ.st[key].io.disconnect();
+  m.innerHTML='<div style="background:#fff;border:1px solid var(--border);border-radius:var(--r2);padding:34px;text-align:center;color:var(--tx3);font-size:13px">'+hEsc(msg)+'</div>';
+}
 // ── 공정 이슈 화면 ──
 var ALMUI={
   filter:'',
@@ -4579,6 +4783,7 @@ var ALMUI={
     setTimeout(function(){ makeResizable(document.getElementById('alm-table'),'issue'); },0);
 
     if(!rows.length){
+      ALMUI._rows=rows; mobEmpty('issue','alm-mob',all.length?'이 종류의 이슈는 없습니다':'✅ 이슈가 없습니다');
       body.innerHTML='<tr><td colspan="11" style="padding:36px;text-align:center;color:var(--tx3)">'
         +(all.length?'이 종류의 이슈는 없습니다':'<span style="font-size:30px">✅</span><br><br>이슈가 없습니다')+'</td></tr>';
       return;
@@ -4595,8 +4800,8 @@ var ALMUI={
         host.appendChild(mb);
       }
       mb.style.display='';
-      mb.innerHTML=rows.length?rows.map(function(x){
-        var o=x.order;
+      LZ.fill('issue',mb,rows.length,function(_i){
+        var x=rows[_i], o=x.order;
         var bg=rows.length?ALM_KINDS[x.top.kind]:null;
         var bd=x.kinds.map(function(k){var c=ALM_KINDS[k.kind];
           return '<span style="font-size:10.5px;font-weight:700;color:'+c.color+';background:'+c.bg
@@ -4605,7 +4810,7 @@ var ALMUI={
         var line=[];
         if(o.po)line.push(hEsc(o.po)+((o.ord_ln||o.del_ln)?' <span style="color:var(--tx3)">'+hEsc(o.ord_ln||'-')+'/'+hEsc(o.del_ln||'-')+'</span>':''));
         if(o.unit)line.push(hEsc(unitLabel(o.unit)));
-        if(o.qty)line.push('수량 '+o.qty);
+        if(o.qty)line.push('수량 '+hEsc(o.qty));
         return '<div style="background:#fff;border:1px solid var(--border);border-left:3px solid '+ALM_KINDS[x.top.kind].color
           +';border-radius:var(--r2);padding:12px 14px;margin-bottom:9px">'
           +'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px">'+bd+'</div>'
@@ -4622,11 +4827,11 @@ var ALMUI={
           +'<div style="font-size:11.5px;color:var(--tx3);margin-top:6px;line-height:1.6">'
             +hEsc(x.kinds.map(function(k){return k.msg;}).join(' · '))+'</div>'
         +'</div>';
-      }).join(''):'<div style="background:#fff;border:1px solid var(--border);border-radius:var(--r2);padding:34px;text-align:center;color:var(--tx3);font-size:13px">해당하는 건이 없습니다</div>';
+      },{size:60,sig:'m'+ALMUI.filter});
       return;
     }
-    body.innerHTML=rows.map(function(x){
-      var o=x.order, d=ALM_KINDS[x.top.kind];
+    LZ.fill('issue',body,rows.length,function(_i){
+      var x=rows[_i], o=x.order, d=ALM_KINDS[x.top.kind];
       var target=x.due?almShift(x.due,-ALM.leadDays):'';
       var badges=x.kinds.map(function(k){
         var c=ALM_KINDS[k.kind];
@@ -4671,7 +4876,7 @@ var ALMUI={
           })()+'</td>'
         +'<td title="'+hEsc(x.kinds.map(function(k){return k.msg;}).join(' · '))+'" style="padding:9px 10px;color:var(--tx3);font-size:11.5px"><div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5">'+hEsc(x.kinds.map(function(k){return k.msg;}).join(' · '))+'</div></td>'
       +'</tr>';
-    }).join('');
+    },{size:150,cols:11,sig:'p'+ALMUI.filter});
   },
 
   exportXlsx:function(){
@@ -4775,14 +4980,61 @@ function outboxGet(){
   try{
     var b=JSON.parse(localStorage.getItem(OUTBOX_KEY)||'null');
     if(!b||typeof b!=='object')b={};
-    return {logs:b.logs||[], orders:b.orders||[]};
-  }catch(e){ return {logs:[],orders:[]}; }
+    return {logs:b.logs||[], orders:b.orders||[], patches:b.patches||[]};
+  }catch(e){ return {logs:[],orders:[],patches:[]}; }
 }
 function outboxSet(b){
   try{ localStorage.setItem(OUTBOX_KEY,JSON.stringify(b)); }
   catch(e){ console.warn('대기열 저장 실패',e); }
 }
-function outboxCount(){ var b=outboxGet(); return b.logs.length+b.orders.length; }
+function outboxCount(){ var b=outboxGet(); return b.logs.length+b.orders.length+b.patches.length; }
+// 못 보낸 「바뀐 칸」 — 수주 하나에 한 줄로 모은다
+function outboxPutPatch(items,quiet){
+  if(!items||!items.length)return;
+  var b=outboxGet();
+  items.forEach(function(x){
+    var ex=b.patches.find(function(y){ return y.id===x.id; });
+    if(ex)ex.patch=Object.assign({},ex.patch,x.patch); else b.patches.push({id:x.id,patch:x.patch});
+  });
+  if(b.patches.length>5000)b.patches=b.patches.slice(-5000);
+  outboxSet(b);
+  if(!quiet)patchWarn();
+}
+function patchWarn(){ showSyncWarn('기록 '+outboxCount()+'건이 아직 서버에 저장되지 않았습니다'); }
+// 서버에 간 칸을 대기열에서 뺀다. 보낸 값과 같을 때만 (그사이 더 새 값을 적어 뒀으면 남긴다).
+//   force — 다른 길로 새 값을 보낸 경우: 옛 값이 나중에 되돌리지 않게 값이 달라도 뺀다.
+function outboxDropPatch(items,force){
+  var b=outboxGet(); if(!b.patches.length)return;
+  items.forEach(function(x){
+    var ex=b.patches.find(function(y){ return y.id===x.id; });
+    if(ex)Object.keys(x.patch).forEach(function(k){ if(force||JSON.stringify(ex.patch[k])===JSON.stringify(x.patch[k]))delete ex.patch[k]; });
+  });
+  b.patches=b.patches.filter(function(y){ return Object.keys(y.patch).length; });
+  outboxSet(b);
+  if(!outboxCount())clearSyncWarn();
+}
+// 저장이 하나 됐으면 연결이 살아난 것 — 밀린 것도 곧 보낸다
+var _obT=null;
+function outboxSoon(){ if(_obT||!outboxCount())return; _obT=setTimeout(function(){ _obT=null; outboxFlush(true); },1500); }
+// 다시 보내도 안 되는 오류 (없는 칸 · 제약 · 권한). 계속 쌓아 두면 다른 칸까지 막힌다
+function permErr(e){ return /^(23|42703|42P01|PGRST204)/.test(String(e&&e.code||'')); }   // 권한 오류(42501)는 다시 로그인하면 될 수 있어 남긴다
+// 로그인이 살아 있나 — 풀려 있으면 서버가 오류 없이 0건으로 답한다
+async function hasSession(sb){ try{ if(!sb||!sb.auth||!sb.auth.getSession)return true; var r=await sb.auth.getSession(); return !!(r&&r.data&&r.data.session); }catch(e){ return true; } }
+async function _flushPatch(sb,id){
+  var x=outboxGet().patches.find(function(y){ return y.id===id; });
+  if(!x)return 'gone';                                                    // 그사이 새 값이 갔다
+  if(outboxGet().orders.some(function(o){ return o.id===id; }))return 'wait';   // 등록이 아직 안 갔다
+  var r=await sb.from('harness_orders').update(x.patch,{count:'exact'}).in('id',[id]);
+  if(r&&r.error){
+    console.warn('대기열 수정 전송 실패',r.error);
+    if(permErr(r.error)){ outboxDropPatch([x]); saveFail('밀린 수정',r.error); return 'gone'; }
+    return 'fail';
+  }
+  if(r&&r.count===0&&!await hasSession(sb))return 'fail';
+  outboxDropPatch([x]);
+  if(r&&r.count===0){ toast('⚠ 밀린 수정 1건은 서버에 없는 수주라 저장되지 않았습니다 (지워진 건일 수 있습니다)','err'); return 'gone'; }
+  return 'ok';
+}
 function outboxPut(kind, rows){
   if(!rows||!rows.length)return;
   var b=outboxGet(), arr=b[kind]||[];
@@ -4823,6 +5075,15 @@ async function outboxFlush(quiet){
       if(r2.error){ failed=true; console.warn('대기열 기록 전송 실패',r2.error); }
       else { sent+=b.logs.length; outboxDrop('logs',b.logs); }
     }
+    var pids=outboxGet().patches.map(function(x){ return x.id; });
+    for(var pi=0;pi<pids.length;pi++){
+      var pid=pids[pi];
+      if(_ordWait[pid])await Promise.race([_ordWait[pid],sleep(20000)]);   // 지금 보내는 중인 것이 먼저 (답이 없으면 20초까지만)
+      if(_ordWait[pid]){ failed=true; continue; }
+      var job=_flushPatch(sb,pid).catch(function(e){ console.warn('대기열 수정 전송 실패',e); return 'fail'; });
+      var st=await _ordHold([pid],job);
+      if(st==='ok')sent++; else if(st!=='gone')failed=true;
+    }
   }catch(e){ failed=true; console.warn('대기열 전송 실패',e); }
   _flushing=false;
   if(sent&&!quiet)toast('밀린 기록 '+sent+'건을 서버에 보냈습니다','ok');
@@ -4839,6 +5100,10 @@ function outboxMerge(){
   b.logs.forEach(function(l){
     if(!HS.logs.some(function(x){return x.id===l.id;}))HS.logs.unshift(l);
   });
+  // 아직 못 보낸 수정도 다시 얹는다 (안 얹으면 새로고침할 때 옛 값으로 보인다)
+  b.patches.forEach(function(p){
+    var o=HS.orders.find(function(x){return x.id===p.id;}); if(o)Object.assign(o,p.patch);
+  });
   if(b.logs.length)invalidateLogIdx();
 }
 // 연결이 돌아오면 알아서 다시 보낸다
@@ -4850,9 +5115,22 @@ window.addEventListener('offline',function(){
   showSyncWarn('인터넷 연결이 끊겼습니다 — 기록은 이 기기에 남고, 연결되면 자동으로 보냅니다');
 });
 
+// 설정 3개를 한 번에 받는다 (예전에는 따로 3번 물었다)
+async function loadSettings(sb){
+  if(!sb)return;
+  try{
+    var _st=await sb.from('harness_settings').select('key,value').in('key',['h_steps','h_step_types','h_alarm']);
+    if(_st&&_st.error)console.warn('settings load err',_st.error);
+    var _sv={}; ((_st&&_st.data)||[]).forEach(function(x){ _sv[x.key]=x.value; });
+    if(_sv.h_steps){ try{ var rs=cleanSteps(JSON.parse(_sv.h_steps)); if(Array.isArray(rs)&&rs.length){ H_STEPS=rs; localStorage.setItem('hs_steps',JSON.stringify(H_STEPS)); } }catch(e){} }
+    if(_sv.h_step_types&&_typesSnap===null){ try{ var rt=cleanSteps(JSON.parse(_sv.h_step_types)); if(Array.isArray(rt)&&rt.length){ H_STEP_TYPES=rt; localStorage.setItem('hs_step_types',JSON.stringify(H_STEP_TYPES)); } }catch(e){} }
+    if(_sv.h_alarm){ try{ localStorage.setItem('hs_alarm',_sv.h_alarm); almLoad(); _almCache=null; }catch(e){} }
+  }catch(e){ console.warn('settings load err',e); }
+}
 async function hsLoad(){
-  HS.orders=JSON.parse(localStorage.getItem('hs_orders')||'[]');
-  HS.logs=JSON.parse(localStorage.getItem('hs_logs')||'[]');
+  // 이미 자료가 있으면 받는 동안 그대로 둔다 (캐시는 용량 때문에 일부만 들어 있을 수 있다)
+  if(!HS.orders.length)HS.orders=JSON.parse(localStorage.getItem('hs_orders')||'[]').filter(okRow);
+  if(!HS.logs.length)HS.logs=JSON.parse(localStorage.getItem('hs_logs')||'[]').filter(okRow);
   _csvData={};_csvCols={};
   HS._loading=true;          // 서버 자료를 받기 전 — 빈 화면 대신 「불러오는 중」 모양을 보여 준다
   renderStatus();
@@ -4874,6 +5152,7 @@ async function _hsLoadInner(){
     // Supabase 기본 1000행 제한 돌파: range 페이지네이션으로 전량 로드
     // 1000줄씩 하나 받고 다음을 묻던 것을, 건수를 먼저 보고 모든 쪽을 한꺼번에 받는다.
     //   이력 4,500건이면 5번 차례로 오가던 것이 2번(건수 + 한꺼번에)으로 준다. 서버가 뭄바이라 왕복 수가 체감 속도를 정한다.
+    var _raw={};
     async function fetchAll(table, orderCol){
       var SZ=1000;
       var c=await sb.from(table).select('id',{count:'exact',head:true});
@@ -4885,9 +5164,10 @@ async function _hsLoadInner(){
       }
       var res=await Promise.all(reqs);
       var all=[],seen={};
+      _raw[table]=[];
       res.forEach(function(r){
         if(r.error)throw r.error;
-        (r.data||[]).forEach(function(x){ if(!seen[x.id]){ seen[x.id]=1; all.push(x); } });
+        (r.data||[]).forEach(function(x){ if(!seen[x.id])_raw[table].push({id:x.id,updated_at:x.updated_at}); if(!seen[x.id]&&okRow(x)){ seen[x.id]=1; all.push(x); } });
       });
       return all;
     }
@@ -4898,6 +5178,7 @@ async function _hsLoadInner(){
     const [d1,d2]=await Promise.race([dataP,timeout]);
     HS.orders=d1||[];
     HS.logs=d2||[];
+    DELTA.arm(_raw);
     hsDataChanged();
     // 고객사 표기가 섞여 있으면 화면에서 두 곳으로 나뉜다. 보여줄 때 한 가지로 맞춘다.
     //   (서버 자료는 PO 를 다시 올릴 때 함께 정리된다)
@@ -4909,17 +5190,12 @@ async function _hsLoadInner(){
     var _mg=migrateLogSteps(); if(_mg.length)hsSaveLogs(_mg);   // 예전에는 이력 전체를 통째로 다시 저장했다
     safeCache('hs_orders',HS.orders);
     safeCache('hs_logs',HS.logs);
-    // 설정 3개를 한 번에 받는다 (예전에는 따로 3번 물었다)
-    try{
-      var _st=await sb.from('harness_settings').select('key,value').in('key',['h_steps','h_step_types','h_alarm']);
-      var _sv={}; ((_st&&_st.data)||[]).forEach(function(x){ _sv[x.key]=x.value; });
-      if(_sv.h_steps){ try{ var rs=JSON.parse(_sv.h_steps); if(Array.isArray(rs)&&rs.length){ H_STEPS=rs; localStorage.setItem('hs_steps',JSON.stringify(H_STEPS)); } }catch(e){} }
-      if(_sv.h_step_types){ try{ var rt=JSON.parse(_sv.h_step_types); if(Array.isArray(rt)&&rt.length){ H_STEP_TYPES=rt; localStorage.setItem('hs_step_types',JSON.stringify(H_STEP_TYPES)); } }catch(e){} }
-      if(_sv.h_alarm){ try{ localStorage.setItem('hs_alarm',_sv.h_alarm); almLoad(); _almCache=null; }catch(e){} }
-    }catch(e){ console.warn('settings load err',e); }
+    await loadSettings(sb);
     setBadge('ok');
     startAutoRefresh();
     renderStatus();
+    var _pgs=document.getElementById('pg-status');
+    if(_spTab==='log'&&_pgs&&!_pgs.classList.contains('hidden')&&(DELTA.on||document.querySelector('#sp-log .skel-wrap')))renderLogMgmt();
     try{ if(typeof AUTH!=='undefined'&&AUTH.isAdmin())ALMUI.popIfUrgent(); else almPaintBadge(); }catch(e){}
   }catch(e){
     console.warn('Supabase load failed:',e.message||e);
@@ -5033,6 +5309,7 @@ function setPage(p){
     toast('접근 권한이 없습니다','warn');return;
   }
   if(p==='users'&&(typeof AUTH==='undefined'||!AUTH.isAdmin())){toast('관리자만 접근 가능합니다','warn');return;}
+  if(p!=='stepset')restoreTypes();
   ['status','analytics','stamp','stamp-single','scan','qrhist','users','workorder','dwgqr','stock','issue','manual','stepset'].forEach(function(id){
     const pg=document.getElementById('pg-'+id);
     if(pg) pg.classList.toggle('hidden', id!==p);
@@ -5237,7 +5514,7 @@ var UNDO={t:null,
 };
 // 수주의 한 칸을 예전 값으로 돌려놓는다. prev = {id: 예전값}
 async function restoreOrderField(field,prev){
-  var ids=Object.keys(prev), byVal={};
+  var ids=Object.keys(prev), byVal={}; DELTA.touch(ids);
   ids.forEach(function(id){
     var o=HS.orders.find(function(x){ return x.id===id; }); if(!o)return;
     o[field]=prev[id];
@@ -5250,7 +5527,7 @@ async function restoreOrderField(field,prev){
       var val=JSON.parse(k), list=byVal[k];
       for(var i=0;i<list.length;i+=200){
         var ch=list.slice(i,i+200), patch={}; patch[field]=(field==='due'?(val||null):val);
-        try{ var r=await sb.from('harness_orders').update(patch).in('id',ch); if(r&&r.error)fail+=ch.length; }catch(e){ fail+=ch.length; }
+        try{ var r=await sb.from('harness_orders').update(patch).in('id',ch); if(r&&r.error)fail+=ch.length; else outboxDropPatch(ch.map(function(id){ return {id:id,patch:patch}; }),true); }catch(e){ fail+=ch.length; }
       }
     }
   }
@@ -5301,7 +5578,7 @@ if(typeof AUTH!=='undefined'&&!AUTH.isAdmin()){toast('관리자만 변경 가능
 var o=HS.orders.find(function(x){return x.id===oid;});if(!o)return;
 var codes=(H_STEP_TYPES||[]).map(function(t){return t.code;});if(codes.indexOf('A')<0)codes.unshift('A');
 o.step_type=codes[(codes.indexOf(o.step_type||'A')+1)%codes.length];
-hsSaveOrders([o]);renderStatus();toast('공정타입: '+o.step_type+'형','ok');}
+hsPatchOrders([o],['step_type']);renderStatus();toast('공정타입: '+o.step_type+'형','ok');}
 var _spView='due';
 function toggleSpView(){_spView=_spView==='due'?'cust':'due';var b=document.getElementById('sp-cust-btn');if(b)b.classList.toggle('on',_spView==='cust');renderStatus();}
 // 프로젝트 묶음 이름. 비어 있으면 (미지정)
@@ -5433,9 +5710,10 @@ var ETA={
       }catch(e){ console.warn('eta log',e); }
     }
     o.eta=iso||null; o.eta_by=iso?who:null; o.eta_at=iso?now:null;
-    hsSaveOrders([o]);
+    hsPatchOrders([o],['eta','eta_by','eta_at']);
     ETA.close();
     _almCache=null; renderStatus();
+    var _ip=document.getElementById('pg-issue'); if(_ip&&!_ip.classList.contains('hidden'))ALMUI.render();
     toast(iso?('예상 완료일 '+iso):'예상 완료일을 지웠습니다','ok');
   }
 };
@@ -5522,7 +5800,7 @@ async function bulkChangeType(){
   var _chg=HS.orders.filter(function(o){return _selOrders.has(o.id);});
   var _prevType={};
   _chg.forEach(function(o){_prevType[o.id]=o.step_type||'A';o.step_type=code;});
-  await hsSaveOrders(_chg);
+  await hsPatchOrders(_chg,['step_type']);
   _selOrders.clear();
   renderStatus();
   UNDO.show(_chg.length+'건 공정구분 '+code+'형으로 변경',function(){ return restoreOrderField('step_type',_prevType); });
@@ -5532,6 +5810,7 @@ async function bulkDoneSelected(val){
   var ids=[..._selOrders];
   var _prevDone={};
   ids.forEach(function(id){var o=HS.orders.find(function(x){return x.id===id;});if(o){_prevDone[id]=!!o.manually_done;o.manually_done=val;}});
+  DELTA.touch(ids);
   hsDataChanged();
   safeCache('hs_orders',HS.orders);
   var sb=getSB(), fail=0;
@@ -5633,7 +5912,7 @@ var DUEB={
     if(!await askYes('납기 일괄 변경',chg.length+'건의 납기를 바꿉니다.\n바로 뒤에 [되돌리기] 로 원래대로 돌릴 수 있습니다.',{okText:'변경'}))return;
     DUEB.last={at:new Date(), items:chg.map(function(x){ return {id:x.o.id, due:x.o.due||''}; })};
     var touched=chg.map(function(x){ x.o.due=x.to; return x.o; });
-    await hsSaveOrders(touched);
+    await hsPatchOrders(touched,['due']);
     DUEB.close();
     _selOrders.clear();
     renderStatus();
@@ -5647,7 +5926,7 @@ var DUEB={
       if(o){ o.due=it.due; back.push(o); }
     });
     DUEB.last=null;
-    if(back.length)await hsSaveOrders(back);
+    if(back.length)await hsPatchOrders(back,['due']);
     renderStatus();
     toast('납기 '+back.length+'건을 원래대로 되돌렸습니다','ok');
   },
@@ -5786,7 +6065,7 @@ var RCV={
           +'<td style="padding:5px 10px;font-family:var(--mono);font-weight:700">'+hEsc(o.dwg_no)+'</td>'
           +'<td style="padding:5px 10px;font-family:var(--mono);font-size:11.5px;color:var(--blue)">'+hEsc(o.po||'')
             +' <span style="color:var(--tx3)">'+(x.byPo?'(라인 없음 · PO로 맞춤)':hEsc((o.ord_ln||'-')+'/'+(o.del_ln||'-')))+'</span></td>'
-          +'<td style="padding:5px 10px;text-align:right;font-family:var(--mono)">'+(o.qty||1)+'</td>'
+          +'<td style="padding:5px 10px;text-align:right;font-family:var(--mono)">'+(parseInt(o.qty,10)||1)+'</td>'
           +'<td style="padding:5px 10px;text-align:right;font-family:var(--mono);color:'+T[2]+'">'+(k==='cancel'?x.cancel:x.got)+'</td>'
           +'<td style="padding:5px 10px;font-size:11.5px;color:var(--tx3)">'+hEsc(x.sts)+'</td>'
           +'<td style="padding:5px 10px;font-family:var(--mono);font-size:11.5px;color:var(--tx2)">'+hEsc(normDueToISO(o.due)||'—')+'</td></tr>';
@@ -5820,7 +6099,7 @@ var RCV={
   },
   close:function(){ document.getElementById('rcv-ovl').classList.add('hidden'); },
   setDone:async function(list,val){
-    list.forEach(function(o){ o.manually_done=val; });
+    list.forEach(function(o){ o.manually_done=val; }); DELTA.touch(list.map(function(o){return o.id;}));
     hsDataChanged(); safeCache('hs_orders',HS.orders);
     var sb=getSB(), fail=0, ids=list.map(function(o){return o.id;});
     if(sb){
@@ -5876,7 +6155,7 @@ async function deleteOrdersWithLog(targets, via){
   HS.orders=HS.orders.filter(function(o){return ids.indexOf(o.id)<0;});
   hsDataChanged(); safeCache('hs_orders',HS.orders);
   var sb=getSB(), fail=0;
-  if(sb){for(var i=0;i<ids.length;i+=200){var ch=ids.slice(i,i+200);try{var _dr=await sb.from('harness_orders').delete().in('id',ch);if(_dr&&_dr.error)fail+=ch.length;}catch(e){fail+=ch.length;}}}
+  if(sb){for(var i=0;i<ids.length;i+=200){var ch=ids.slice(i,i+200);try{var _dr=await sb.from('harness_orders').delete().in('id',ch);if(_dr&&_dr.error)fail+=ch.length;else DELTA.forget('harness_orders',ch);}catch(e){fail+=ch.length;}}}
   _selOrders.clear(); renderStatus();
   if(fail)toast((ids.length-fail)+'건 삭제 · '+fail+'건은 서버에서 지우지 못했습니다 (권한 확인)','err');
   else toast(ids.length+'건 삭제됨'+(arch.ok?' · 이력 남김':' · 이력 없음'), arch.ok?'ok':'warn');
@@ -5922,8 +6201,8 @@ function populateFilters(orders){
   var custs=[...new Set(orders.map(function(o){return o.customer||'';}).filter(Boolean))].sort();
   var projs=[...new Set(orders.map(function(o){return o.project||'';}).filter(Boolean))].sort();
   if(curCust&&custs.indexOf(curCust)<0)custs.push(curCust);
-  custEl.innerHTML='<option value="">전체 고객사</option>'+custs.map(function(c){return '<option value="'+c+'"'+(c===curCust?' selected':'')+'>'+c+'</option>';}).join('');
-  projEl.innerHTML='<option value="">전체 프로젝트</option>'+projs.map(function(p){return '<option value="'+p+'"'+(p===curProj?' selected':'')+'>'+p+'</option>';}).join('');
+  custEl.innerHTML='<option value="">전체 고객사</option>'+custs.map(function(c){return '<option value="'+hEsc(c)+'"'+(c===curCust?' selected':'')+'>'+hEsc(c)+'</option>';}).join('');
+  projEl.innerHTML='<option value="">전체 프로젝트</option>'+projs.map(function(p){return '<option value="'+hEsc(p)+'"'+(p===curProj?' selected':'')+'>'+hEsc(p)+'</option>';}).join('');
 }
 // 화면에 걸린 조건 그대로 걸러 준다.
 //   CSV 추출도 이 함수를 써야 화면과 같은 것이 나온다.
@@ -6007,10 +6286,52 @@ function currentFilterLabel(){
   return p.join(' · ');
 }
 
+// ── 나눠 그리기 (v7.31) — 처음 size 개만 그리고, 끝이 보이면 이어서 그린다 ──
+//   같은 조건으로 다시 그릴 때는 보던 만큼 그려서 화면이 튀지 않게 한다.
+var LZ={st:{},
+  fill:function(key,host,n,make,opt){
+    opt=opt||{};
+    var size=opt.size||60, old=LZ.st[key]||{}, st={n:n,shown:0,sig:opt.sig||''};
+    if(old.io)old.io.disconnect();
+    LZ.st[key]=st;
+    var html=function(a,b){ var h=''; for(var i=a;i<b;i++)h+=make(i); return h; };
+    var first=Math.min(n,Math.max(size,(old.sig===st.sig&&old.shown)||0));
+    if(!window.IntersectionObserver)first=n;
+    var left=function(){ return '아래로 내리면 더 보입니다 · 남은 '+(n-st.shown).toLocaleString()+'건'; };
+    st.shown=first;
+    var sty='padding:14px;text-align:center;font-size:12px;color:var(--tx3)';
+    host.innerHTML=html(0,first)+(first<n?(opt.cols?'<tr class="lz-more"><td colspan="'+opt.cols+'" style="'+sty+'">'+left()+'</td></tr>':'<div class="lz-more" style="'+sty+'">'+left()+'</div>'):'');
+    if(first>=n)return;
+    var m=host.querySelector('.lz-more');
+    st.io=new IntersectionObserver(function(es){
+      if(!es.some(function(e){ return e.isIntersecting; })||LZ.st[key]!==st)return;
+      var to=Math.min(n,st.shown+size), prev=m.previousSibling;
+      m.insertAdjacentHTML('beforebegin',html(st.shown,to));
+      st.shown=to;
+      if(opt.after)for(var x=prev?prev.nextSibling:host.firstChild;x&&x!==m;x=x.nextSibling)if(x.nodeType===1)opt.after(x);
+      st.io.unobserve(m);
+      if(to>=n){ m.remove(); st.io.disconnect(); return; }
+      (opt.cols?m.firstChild:m).textContent=left();
+      st.io.observe(m);
+    },{rootMargin:'600px'});
+    st.io.observe(m);
+  }
+};
+// 안 보이는 현황판은 그리지 않는다 (v7.31) — 스캔할 때마다 뒤에서 전부 다시 그리고 있었다. 화면을 열 때 그린다.
 function renderStatus(){
+  var _pg=document.getElementById('pg-status');
+  if(_pg&&(_pg.classList.contains('hidden')||_spTab==='log'))return;
   var _sc=document.querySelector('#pg-status .sp-content');
   var _st=_sc?_sc.scrollTop:0;
-  try{ _renderStatusInner(); }finally{ if(_sc)_sc.scrollTop=_st; }
+  var _b0=document.getElementById('sp-scroll'), _bt=_b0?_b0.scrollTop:0;
+  var _sig=[(document.getElementById('sp-search')||{}).value,_showMode,_spKpi,_spView,_spGroup,_spPrinted,_spSort.key,_spSort.dir,(document.getElementById('flt-cust')||{}).value,(document.getElementById('flt-proj')||{}).value].join('|');
+  try{ _renderStatusInner(); }finally{
+    if(_sc)_sc.scrollTop=_st;
+    // 같은 조건으로 다시 그리면 표도 보던 자리로
+    var _b1=document.getElementById('sp-scroll');
+    if(_b1&&_bt&&_sig===renderStatus._sig){ for(var _k=0;_k<40&&_b1._more&&_b1.scrollHeight<_bt+_b1.clientHeight;_k++)if(!_b1._more())break; _b1.scrollTop=_bt; }
+    renderStatus._sig=_sig;
+  }
   try{ SPV.save(); spHighlight(document.getElementById('sp-board')); }catch(e){}
 }
 function _renderStatusInner(){
@@ -6106,7 +6427,7 @@ function _renderStatusInner(){
         var title=isDone?s.id+' 완료('+(st.worker||'?')+')'+(st.result?' '+st.result:''):isRun?s.id+' 진행중':s.id+' 대기';
         // 노트북 화면에서 한 줄에 들어가도록 긴 이름은 줄여 쓴다. 전체 이름은 마우스를 올리면 보인다.
         var shown=label.length>3?label.replace(/[&·\/].*$/,'').slice(0,3):label;
-        return '<span title="'+title+'" style="font-size:10.5px;font-weight:700;padding:4px 5px;border-radius:5px;background:'+bg
+        return '<span title="'+hEsc(title)+'" style="font-size:10.5px;font-weight:700;padding:4px 5px;border-radius:5px;background:'+bg
           +';color:'+col+';opacity:'+op+';white-space:nowrap'+anim+'">'+hEsc(shown)+'</span>';
       }).join('')+'</div>';
   }
@@ -6152,7 +6473,7 @@ function _renderStatusInner(){
       if(o.qty)meta.push('수량 '+o.qty);
       var _alBorder=o.alarm?'border-left:4px solid #d8443c;':'';
       var _open=!!_spCardOpen[o.id];
-      return '<div class="m-card" style="'+_alBorder+'" onclick="editDueInline(event,\''+o.id+'\',\''+(due||'')+'\')">'
+      return '<div class="m-card" style="'+_alBorder+'" onclick="editDueInline(event,\''+o.id+'\',\''+dueArg(due)+'\')">'
         +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">'
           +'<div style="min-width:0">'
             +'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
@@ -6175,34 +6496,38 @@ function _renderStatusInner(){
         +(_open?stepDetailHTML(o):'')
       +'</div>';
     };
-    var inner='';
+    var parts=[];   // 묶음 머리(글자) 또는 수주 한 건
     if(_spView==='cust'){
       // 고객사별: 소제목으로 구분 (섹션 내 정렬 유지)
       var cs=[],cm={};
       orders.forEach(function(o){var k=(o.customer||'').trim()||'(미지정)';if(!cm[k]){cm[k]={key:k,items:[]};cs.push(cm[k]);}cm[k].items.push(o);});
       cs.sort(function(a,b){return a.key<b.key?-1:a.key>b.key?1:0;});
-      inner=cs.map(function(g){
-        return '<div style="display:flex;align-items:center;gap:6px;margin:4px 2px 2px;padding:7px 11px;border-radius:9px;background:var(--blue-lt);color:var(--blue);font-size:13px;font-weight:800">'
-          +'<span>🏢 '+hEsc(g.key)+'</span><span style="font-weight:600;color:var(--tx3);font-size:11px">('+g.items.length+'건)</span></div>'
-          +g.items.map(cardHTML).join('');
-      }).join('');
+      cs.forEach(function(g){
+        parts.push('<div style="display:flex;align-items:center;gap:6px;margin:4px 2px 2px;padding:7px 11px;border-radius:9px;background:var(--blue-lt);color:var(--blue);font-size:13px;font-weight:800">'
+          +'<span>🏢 '+hEsc(g.key)+'</span><span style="font-weight:600;color:var(--tx3);font-size:11px">('+g.items.length+'건)</span></div>');
+        g.items.forEach(function(o){ parts.push(o); });
+      });
     } else if(_spGroup){
       // 프로젝트 묶기: 프로젝트 소제목으로 구분
       var ps=_spGroups(orders);
-      inner=ps.map(function(g){
-        if(g.items.length<2)return g.items.map(cardHTML).join('');   // 한 건뿐이면 묶지 않는다
+      ps.forEach(function(g){
+        if(g.items.length<2){ g.items.forEach(function(o){ parts.push(o); }); return; }   // 한 건뿐이면 묶지 않는다
         var exp=_grpExpanded(g.key);
         var qsum=g.items.reduce(function(s,x){return s+(parseInt(x.qty,10)||0);},0);
-        return '<div data-pk="'+hEsc(g.key)+'" onclick="toggleProjGroup(this)" style="display:flex;align-items:center;gap:6px;margin:4px 2px 2px;padding:11px 13px;border-radius:9px;background:var(--purple-lt);color:var(--purple);font-size:13px;font-weight:800;cursor:pointer">'
+        parts.push('<div data-pk="'+hEsc(g.key)+'" onclick="toggleProjGroup(this)" style="display:flex;align-items:center;gap:6px;margin:4px 2px 2px;padding:11px 13px;border-radius:9px;background:var(--purple-lt);color:var(--purple);font-size:13px;font-weight:800;cursor:pointer">'
           +'<span style="width:12px">'+(exp?'▼':'▶')+'</span>'
           +'<span>'+(g.mon?hEsc(g.cust)+' · '+(g.month?hEsc(g.month)+' 납기':'납기 없음'):'🗂 '+hEsc(g.key))+'</span>'
-          +'<span style="font-weight:600;color:var(--tx3);font-size:11px">'+g.items.length+'건'+(qsum?' · 수량 '+qsum.toLocaleString():'')+'</span></div>'
-          +(exp?g.items.map(cardHTML).join(''):'');
-      }).join('');
+          +'<span style="font-weight:600;color:var(--tx3);font-size:11px">'+g.items.length+'건'+(qsum?' · 수량 '+qsum.toLocaleString():'')+'</span></div>');
+        if(exp)g.items.forEach(function(o){ parts.push(o); });
+      });
     } else {
-      inner=orders.map(cardHTML).join('');
+      parts=orders;
     }
-    board.innerHTML='<div style="display:flex;flex-direction:column;gap:10px;padding-bottom:8px">'+inner+'</div>';
+    var _mh=document.getElementById('sp-mcards');
+    if(!_mh||_mh.parentNode!==board){ board.innerHTML='<div id="sp-mcards" style="display:flex;flex-direction:column;gap:10px;padding-bottom:8px"></div>'; _mh=document.getElementById('sp-mcards'); }
+    LZ.fill('status',_mh,parts.length,function(i){ var x=parts[i]; return typeof x==='string'?x:cardHTML(x); },
+      {size:60,sig:[q,_showMode,_spKpi,_spView,_spGroup,_spPrinted,_spSort.key,_spSort.dir,(document.getElementById('flt-cust')||{}).value,(document.getElementById('flt-proj')||{}).value].join('|'),
+       after:function(el){ try{ spHighlight(el); }catch(e){} }});
     return;
   }
   function _he(s){return (''+s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -6219,12 +6544,12 @@ function _renderStatusInner(){
     var reworkBadge=o.rework?'<span style="font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;background:rgba(244,63,94,.15);color:#f43f5e;border:1px solid rgba(244,63,94,.3);margin-left:4px">⚠ 재작업</span>':'';
     var stp=o.step_type||'A';
     var _tcol={A:'#64748b',B:'#7c3aed',C:'#0891b2'}[stp]||'#64748b';
-    var typeBadge='<span onclick="cycleStepType(\''+o.id+'\',event)" title="클릭: 공정타입 변경 (A→B→C)" style="cursor:pointer;font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;background:'+_tcol+'1a;color:'+_tcol+';border:1px solid '+_tcol+'44;user-select:none;flex-shrink:0">'+stp+'형</span>';
+    var typeBadge='<span onclick="cycleStepType(\''+o.id+'\',event)" title="클릭: 공정타입 변경 (A→B→C)" style="cursor:pointer;font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;background:'+_tcol+'1a;color:'+_tcol+';border:1px solid '+_tcol+'44;user-select:none;flex-shrink:0">'+hEsc(stp)+'형</span>';
     var canEdit=(typeof AUTH==='undefined'||AUTH.isAdmin());
     var checked=_selOrders.has(o.id)?' checked':'';
     return '<tr style="'+rowStyle+(canEdit?';cursor:pointer':'')+'" onclick="rowClickSel(\''+o.id+'\',event)">'
       +'<td style="text-align:center">'+(canEdit?'<input type="checkbox"'+checked+' data-oid="'+o.id+'" onchange="toggleOrderSel(this.dataset.oid,this.checked)" style="width:15px;height:15px;cursor:pointer;accent-color:var(--blue)">':'')+'</td>'
-      +'<td title="'+hEsc(o.customer||'')+'" style="font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(o.customer||'—')+'</td>'
+      +'<td title="'+hEsc(o.customer||'')+'" style="font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+hEsc(o.customer||'—')+'</td>'
       +'<td style="font-family:var(--mono);font-size:11.5px">'+(function(){
           // 윗줄 PO, 아랫줄 오더라인/납품라인. 한 줄에 몰면 눈에 안 들어온다.
           if(!po&&!ol&&!dl)return '<span style="color:var(--tx3);font-size:10px">—</span>';
@@ -6238,11 +6563,11 @@ function _renderStatusInner(){
           return top+sub;
         })()+'</td>'
       +'<td title="'+hEsc(o.project||'')+'" style="font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+projCell+'</td>'
-      +'<td title="등록일 '+(o.created_at?fmtYYMMDD(isoToLocalYMD(o.created_at)):'—')+'"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span class="dwg-no">'+(o.dwg_no||'—')+'</span>'+reworkBadge+'</div></td>'
+      +'<td title="등록일 '+(o.created_at?fmtYYMMDD(isoToLocalYMD(o.created_at)):'—')+'"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span class="dwg-no">'+hEsc(o.dwg_no||'—')+'</span>'+reworkBadge+'</div></td>'
       +'<td style="text-align:center">'+(o.rev?'<span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--tx2)">'+hEsc(o.rev)+'</span>':'<span style="color:var(--tx3);font-size:10px">—</span>')+'</td>'
-      +'<td style="text-align:center;font-size:12px">'+(o.unit||'—')+'</td>'
-      +'<td style="text-align:center;font-family:var(--mono);font-size:12px">'+(o.qty||1)+'</td>'
-      +'<td style="font-family:var(--mono);font-size:11px;cursor:pointer;white-space:nowrap" onclick="editDueInline(event,\''+o.id+'\',\''+(due||'')+'\')" title="클릭하여 납기 수정">'
+      +'<td style="text-align:center;font-size:12px">'+hEsc(o.unit||'—')+'</td>'
+      +'<td style="text-align:center;font-family:var(--mono);font-size:12px">'+(parseInt(o.qty,10)||1)+'</td>'
+      +'<td style="font-family:var(--mono);font-size:11px;cursor:pointer;white-space:nowrap" onclick="editDueInline(event,\''+o.id+'\',\''+dueArg(due)+'\')" title="클릭하여 납기 수정">'
         +(function(){
           if(!due)return '<span style="color:var(--tx3);font-size:10px">—</span>';
           var iso=normDueToISO(due), lbl=fmtYYMMDD(due);
@@ -6444,8 +6769,8 @@ function _renderStatusInner(){
   if(parts.length>1){
     var rest=parts.slice(1), sc=document.getElementById('sp-scroll');
     var addMore=function(){
-      if(!rest.length){ var m=document.getElementById('sp-more'); if(m)m.remove(); return; }
-      var tb=document.getElementById('sp-tbody'); if(!tb)return;
+      if(!rest.length){ var m=document.getElementById('sp-more'); if(m)m.remove(); return false; }
+      var tb=document.getElementById('sp-tbody'); if(!tb)return false;
       var _mk=document.createElement('tr'); _mk.className='sp-chunk-mark'; _mk.style.display='none'; tb.appendChild(_mk);
       tb.insertAdjacentHTML('beforeend', rest.shift());
       try{ var _fr=document.createElement('tbody'), _n=_mk.nextSibling; _mk.remove();
@@ -6454,7 +6779,9 @@ function _renderStatusInner(){
       var m=document.getElementById('sp-more');
       if(m)m.textContent=rest.length?('아래로 내리면 더 보입니다 · 남은 '+rest.length*CHUNK+'행쯤'):'';
       if(!rest.length&&m)m.remove();
+      return true;
     };
+    if(sc)sc._more=addMore;
     if(sc)sc.addEventListener('scroll',function(){
       if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-320)addMore();
     });
@@ -6512,12 +6839,12 @@ function setAlarm(o,reason,step,worker){
   if(!o)return;
   o.alarm=true;o.alarm_reason=reason||'';o.alarm_step=step||'';
   o.alarm_at=new Date().toISOString();o.alarm_by=worker||'';
-  hsSaveOrders([o]);
+  hsPatchOrders([o],['alarm','alarm_reason','alarm_step','alarm_at','alarm_by']);
 }
 function clearAlarm(o,by){
   if(!o||!o.alarm)return false;
   o.alarm=false;o.alarm_cleared_at=new Date().toISOString();o.alarm_cleared_by=by||'';
-  hsSaveOrders([o]);
+  hsPatchOrders([o],['alarm','alarm_cleared_at','alarm_cleared_by']);
   if(typeof renderStatus==='function')renderStatus();
   return true;
 }
@@ -6575,7 +6902,7 @@ function fmtYYMMDD(val){
   if(!val)return '';
   var iso=(typeof normDueToISO==='function')?normDueToISO(val):val;
   if(/^\d{4}-\d{2}-\d{2}$/.test(''+iso))return iso;   // YYYY-MM-DD 표기
-  return val;
+  return String(val).replace(/[<>"'&\\]/g,'');
 }
 // 다양한 납기 입력(6/30, 26/06/30, 260630 등)을 ISO(YYYY-MM-DD)로 정규화
 function normDueToISO(v){
@@ -6656,6 +6983,7 @@ function _dueBuild(y,m,d,orig){
   return iso;
 }
 
+function dueArg(v){ return String(v||'').replace(/[<>"'&\\]/g,''); }   // 단추 안에 넣는 납기 글자
 function editDueInline(e, id, curVal){
   e.stopPropagation();
   var td=e.currentTarget;
@@ -6682,12 +7010,13 @@ async function saveDueText(input){
   // 뭔가 쳤는데 날짜로 못 읽으면 지우지 않고 그대로 둔다 (예전에는 납기가 지워졌다)
   if(raw&&!isoVal){ toast('날짜로 읽을 수 없습니다: '+raw+' — 납기는 그대로 둡니다','err'); renderStatus(); return; }
   var prevDue=order.due;
-  order.due=isoVal;
+  order.due=isoVal; DELTA.touch([id]);
   hsDataChanged();
   safeCache('hs_orders',HS.orders);
   var sb=getSB();
   if(sb){try{var _r=await sb.from('harness_orders').update({due:isoVal||null}).eq('id',id);
       if(_r&&_r.error)throw _r.error;
+      outboxDropPatch([{id:id,patch:{due:1}}],true);
       if((prevDue||'')!==(isoVal||'')){ var _pv={}; _pv[id]=prevDue||''; UNDO.show((order.dwg_no||'')+' 납기 '+(prevDue?fmtYYMMDD(normDueToISO(prevDue)||prevDue):'없음')+' → '+(isoVal?fmtYYMMDD(isoVal):'삭제'),function(){ return restoreOrderField('due',_pv); }); }
       else toast('납기 저장: '+(isoVal?fmtYYMMDD(isoVal):'삭제'),'ok');}
     catch(ex){ order.due=prevDue; safeCache('hs_orders',HS.orders); toast('납기 저장 실패: '+((ex&&ex.message)||''),'err');}}
@@ -6784,8 +7113,9 @@ async function handleQRInput(text){
     HS.selStep=stepId;
     toast('🔲 '+stepId+' 공정 선택됨');
     renderScanSteps(); renderScanActions(); renderScanStepIndicator();
-    if(HS.job) autoAction();
+    if(HS.job) await autoAction();
   } else {
+    const _stepAt=HS.selStep;   // 찍은 순간에 고른 공정
     const job=parseDrawingQR(text);
     if(!job){ toast('도면 QR을 인식할 수 없습니다','err'); return; }
     // 출력한 지 얼마 안 된 건은 이 폰에 아직 안 내려왔을 수 있다 → 서버에서 다시 받아 본 뒤 찾는다.
@@ -6793,6 +7123,8 @@ async function handleQRInput(text){
     if(job.oid&&!HS.orders.some(function(x){return x.id===job.oid;})&&typeof hsLoad==='function'){
       toast('서버에서 이 도면을 찾는 중…');
       try{ await hsLoad(); }catch(e){}
+      // 찾는 사이 공정을 바꿨으면 엉뚱한 공정으로 찍힌다 → 기록하지 않고 다시 찍게 한다
+      if(HS.selStep!==_stepAt){ toast('그사이 공정이 바뀌어 기록하지 않았습니다. 다시 찍으세요','warn'); return; }
     }
     var _rawOid=job.oid;
     resolveScanJob(job);   // 스캐너가 한글(프로젝트·호기)을 깨뜨려도 등록된 주문 원본으로 교체
@@ -6837,7 +7169,7 @@ async function handleQRInput(text){
     toast('📐 '+job.dwg_no);
     renderScanJobArea(); renderScanSteps(); renderScanActions(); renderScanStepIndicator();
     if(applyPendingAlarm()) return;   // 중단 대기 중이면 중단 등록만 하고 종료
-    if(HS.selStep) autoAction();
+    if(HS.selStep) await autoAction();
   }
 }
 
@@ -6879,6 +7211,7 @@ async function autoAction(){
   if(!HS.job||!HS.selStep) return;
   const worker=(HS.worker||'').trim();
   if(!worker){ toast('작업자 이름을 입력하세요','err'); return; }
+  const _step=HS.selStep,_dwg=HS.job.dwg_no;   // 확인 창을 기다리는 사이 화면이 바뀌어도 찍은 것 기준
   const running=HS.logs.find(function(l){return !l.ended_at&&logMatch(l,HS.job)&&l.process===HS.selStep;});
 
   if(!HS.timeMode){
@@ -6889,7 +7222,7 @@ async function autoAction(){
       doneLog.started_at=rt;doneLog.ended_at=rt;doneLog.duration_min=0;doneLog.worker=worker;
       hsSaveLogs([doneLog]);
       renderScanSteps();renderScanActions();renderScanLog();renderScanStepIndicator();renderStatus();
-      scanFlash('ok',HS.selStep+' 재처리',HS.job.dwg_no);
+      scanFlash('ok',_step+' 재처리',_dwg);
       return;
     }
     if(running){ workerEnd(true); return; }
@@ -7063,8 +7396,8 @@ function scanFlash(kind,title,sub){
   var d=document.createElement('div');d.id='scan-flash';
   d.style.cssText='position:fixed;inset:0;z-index:99999;background:'+bg+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;animation:sfIn .12s ease-out';
   d.innerHTML='<div style="font-size:84px;line-height:1;font-weight:900">'+ic+'</div>'
-    +'<div style="font-size:26px;font-weight:800;text-align:center;padding:0 20px">'+title+'</div>'
-    +(sub?'<div style="font-size:17px;font-weight:600;opacity:.92;font-family:var(--mono);text-align:center;padding:0 20px;word-break:break-all">'+sub+'</div>':'');
+    +'<div style="font-size:26px;font-weight:800;text-align:center;padding:0 20px">'+hEsc(title)+'</div>'
+    +(sub?'<div style="font-size:17px;font-weight:600;opacity:.92;font-family:var(--mono);text-align:center;padding:0 20px;word-break:break-all">'+hEsc(sub)+'</div>':'');
   d.onclick=function(){d.remove();};
   document.body.appendChild(d);
   scanBeep(kind==='ok');
@@ -7080,6 +7413,7 @@ function markLastAction(logId,extra){
 }
 function undoLastAction(){
   if(!_lastAction)return;
+  _lastScanTime=Date.now();   // 비춘 채 취소해도 저절로 다시 찍히지 않게 (2.5초 치웠다 대면 다시 읽는다)
   if(Date.now()-_lastAction.ts>60000){_lastAction=null;renderScanActions();toast('취소 가능 시간이 지났습니다','warn');return;}
   var i=HS.logs.findIndex(function(l){return l.id===_lastAction.logId;});
   if(i>=0){
@@ -7091,7 +7425,7 @@ function undoLastAction(){
   }
   if(_lastAction.reworkSet&&_lastAction.orderId){
     var ord=HS.orders.find(function(o){return o.id===_lastAction.orderId;});
-    if(ord){ord.rework=false;hsSaveOrders([ord]);}
+    if(ord){ord.rework=false;hsPatchOrders([ord],['rework']);}
   }
   _lastAction=null;
   renderScanSteps();renderScanActions();renderScanLog();renderScanStepIndicator();renderStatus();
@@ -7110,7 +7444,7 @@ function renderScanJobArea(){
     +'<div style="background:rgba(255,255,255,.7);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px">'
     +fieldRow('고객사', hEsc(j.customer||''), null)+fieldRow('프로젝트', hEsc(j.project||''), null)+fieldRow('호기', hEsc(unitLabel(j.unit)), null)
     +fieldRow('PO', hEsc((j.po||'')+((j.ord_ln||j.del_ln)?' · '+(j.ord_ln||'-')+'/'+(j.del_ln||'-'):'')), null)
-    +fieldRow('수량', j.qty?j.qty+'개':null, 'var(--tx)')
+    +fieldRow('수량', j.qty?hEsc(j.qty)+'개':null, 'var(--tx)')
     +fieldRow('납기', (function(){ var iso=j.due?normDueToISO(j.due):''; return iso?hEsc(fmtYYMMDD(iso)):''; })(), null)
     +'</div>'
     // 어디까지 왔는지 — 공정을 고르지 않고 찍으면 기록 없이 이것만 본다
@@ -7145,7 +7479,7 @@ function renderScanSteps(){
     // 검사 공정: 합격/불합격 두 버튼으로 분리
     if(s.id===INSPECT_STEP){
       var st2=HS.job?getStepSt(HS.job,INSPECT_STEP):{};
-      var passed=st2.s==='done'&&st2.result==='합격';
+      var passed=st2.s==='done'&&st2.result!=='불합격'&&st2.result!=='보류';   // v6.15 부터 검사도 찍으면 완료
       var failed=st2.s==='done'&&st2.result==='불합격';
       var selIns=HS.selStep===INSPECT_STEP;
       var insBg=selIns?'rgba(124,58,237,.15)':(passed?'rgba(16,185,129,.1)':failed?'rgba(244,63,94,.1)':'var(--white)');
@@ -7196,14 +7530,14 @@ function renderAlarmBtn(){
   }
 }
 async function alarmFromScan(){
-  var _a=await ASK.open({title:'⛔ 작업중단 / 불가',msg:'사유를 고르거나 적으세요. 사무실 화면에 빨간 표시가 뜹니다.',
+  var _a=await ASK.open({title:'⛔ 작업중단 / 불가',items:HS.job?['도면 '+(HS.job.dwg_no||'')]:[],msg:'사유를 고르거나 적으세요. 사무실 화면에 빨간 표시가 뜹니다.',
     presets:['자재 부족','도면 오류','설비 고장','자재 불량','작업 보류'],
     input:{placeholder:'사유 (직접 입력 가능)',required:'사유를 고르거나 입력하세요'},okText:'중단 등록'});
   if(!_a||!_a.value)return;
   var reason=_a.value;
   if(!HS.job){
     // 공정 선택 → 중단 → 스캔 순서 지원: 사유를 담아두고 다음 스캔 때 등록
-    HS.alarmPending=reason;
+    HS.alarmPending=reason; _lastScan='';   // 사유를 적은 뒤에는 방금 찍은 QR 도 다시 읽는다
     renderAlarmBtn();
     toast('⛔ 사유 입력됨 — 작업지시서 QR을 찍으세요','warn');
     return;
@@ -7245,7 +7579,7 @@ function renderScanActions(){
   // ★ 검사 합불 판정 대기 중이면 합격/불합격 버튼 표시
   if(HS.pendingInspect){
     el.innerHTML=undoBar+'<div style="display:flex;flex-direction:column;gap:8px;width:100%">'
-      +'<div style="text-align:center;font-size:12px;color:var(--tx2);font-weight:600">🔍 검사 판정 — '+HS.pendingInspect.dwg_no+'</div>'
+      +'<div style="text-align:center;font-size:12px;color:var(--tx2);font-weight:600">🔍 검사 판정 — '+hEsc(HS.pendingInspect.dwg_no)+'</div>'
       +'<div style="display:flex;gap:8px">'
       +'<button onclick="inspectPass()" style="flex:1;padding:16px;border:none;border-radius:var(--r);background:#10b981;color:#fff;font-size:15px;font-weight:700;cursor:pointer">✅ 합격</button>'
       +'<button onclick="inspectFail()" style="flex:1;padding:16px;border:none;border-radius:var(--r);background:#f43f5e;color:#fff;font-size:15px;font-weight:700;cursor:pointer">❌ 불합격</button>'
@@ -7257,13 +7591,13 @@ function renderScanActions(){
   if(!HS.timeMode){
     if(!HS.selStep){el.innerHTML=undoBar+'<div style="text-align:center;padding:10px;font-size:12px;color:var(--tx3)">↑ 공정을 선택하세요</div>';}
     else if(!HS.job){el.innerHTML=undoBar+'<div style="text-align:center;padding:10px;font-size:12px;color:var(--tx3)">도면 QR을 스캔하세요</div>';}
-    else{el.innerHTML=undoBar+'<div style="text-align:center;padding:8px;font-size:12px;background:rgba(13,171,106,.1);border-radius:var(--r);color:var(--green);font-weight:600">📷 스캔 → <b>'+HS.selStep+'</b> 완료 처리</div>';}
+    else{el.innerHTML=undoBar+'<div style="text-align:center;padding:8px;font-size:12px;background:rgba(13,171,106,.1);border-radius:var(--r);color:var(--green);font-weight:600">📷 스캔 → <b>'+hEsc(HS.selStep)+'</b> 완료 처리</div>';}
   } else {
     const running=HS.job&&HS.selStep&&HS.logs.some(function(l){return !l.ended_at&&l.process===HS.selStep&&logMatch(l,HS.job);});
     if(!HS.selStep){el.innerHTML=undoBar+'<div style="text-align:center;padding:10px;font-size:12px;color:var(--tx3)">↑ 공정을 선택하세요</div>';}
     else if(!HS.job){el.innerHTML=undoBar+'<div style="text-align:center;padding:10px;font-size:12px;color:var(--tx3)">도면 QR을 스캔하세요</div>';}
-    else if(running){el.innerHTML=undoBar+'<div style="text-align:center;padding:8px;font-size:12px;background:rgba(23,85,244,.1);border-radius:var(--r);color:var(--blue);font-weight:600">📷 스캔 → <b>'+HS.selStep+'</b> 완료</div>';}
-    else{el.innerHTML=undoBar+'<div style="text-align:center;padding:8px;font-size:12px;background:rgba(13,171,106,.1);border-radius:var(--r);color:var(--green);font-weight:600">📷 스캔 → <b>'+HS.selStep+'</b> 시작</div>';}
+    else if(running){el.innerHTML=undoBar+'<div style="text-align:center;padding:8px;font-size:12px;background:rgba(23,85,244,.1);border-radius:var(--r);color:var(--blue);font-weight:600">📷 스캔 → <b>'+hEsc(HS.selStep)+'</b> 완료</div>';}
+    else{el.innerHTML=undoBar+'<div style="text-align:center;padding:8px;font-size:12px;background:rgba(13,171,106,.1);border-radius:var(--r);color:var(--green);font-weight:600">📷 스캔 → <b>'+hEsc(HS.selStep)+'</b> 시작</div>';}
   }
 }
 
@@ -7280,7 +7614,7 @@ function renderScanLog(){
     const dur=l.duration_min!=null?(l.duration_min+'분'+resultBadge):'<span style="color:var(--blue);animation:blink 1.5s infinite">진행중</span>';
     const t=new Date(l.started_at);
     const ts=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
-    return '<div class="sc-log-row"><span class="sc-log-badge" style="background:'+step.color+'18;color:'+step.color+'">'+step.icon+' '+l.process+'</span><div class="sc-log-dwg">'+l.dwg_no+'</div><div class="sc-log-worker">'+(l.worker||'?')+'</div><div class="sc-log-time">'+ts+'</div><div class="sc-log-dur">'+dur+'</div></div>';
+    return '<div class="sc-log-row"><span class="sc-log-badge" style="background:'+step.color+'18;color:'+step.color+'">'+step.icon+' '+hEsc(l.process)+'</span><div class="sc-log-dwg">'+hEsc(l.dwg_no)+'</div><div class="sc-log-worker">'+hEsc(l.worker||'?')+'</div><div class="sc-log-time">'+ts+'</div><div class="sc-log-dur">'+dur+'</div></div>';
   }).join('');
   el.innerHTML='<div class="sc-log-hd"><div class="sc-log-title">오늘 이력 <span style="font-size:10px;font-weight:400;color:var(--tx3)">('+logs.length+'건)</span></div></div>'
     +(rows||'<div style="padding:16px;text-align:center;font-size:12px;color:var(--tx3)">기록 없음</div>');
@@ -7445,8 +7779,8 @@ var Analytics={
         var bd=Analytics.bizDaysBetween(o.rework_at,now);
         return '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.2);border-radius:var(--r);margin-bottom:6px">'
           +'<span style="font-size:16px">⚠️</span>'
-          +'<div style="flex:1"><span style="font-family:var(--mono);font-weight:700;font-size:12px;color:var(--tx)">'+o.dwg_no+'</span>'
-          +'<span style="font-size:11px;color:var(--tx2);margin-left:8px">'+[o.customer,o.project].filter(Boolean).join(' · ')+'</span></div>'
+          +'<div style="flex:1"><span style="font-family:var(--mono);font-weight:700;font-size:12px;color:var(--tx)">'+hEsc(o.dwg_no)+'</span>'
+          +'<span style="font-size:11px;color:var(--tx2);margin-left:8px">'+hEsc([o.customer,o.project].filter(Boolean).join(' · '))+'</span></div>'
           +'<span style="font-size:11px;font-weight:700;color:#f43f5e">'+bd+'영업일 방치</span>'
           +'</div>';
       }).join('');
@@ -7458,9 +7792,9 @@ var Analytics={
         var bd=o.rework_at?Analytics.bizDaysBetween(o.rework_at,now):0;
         var isNeg=bd>=2;
         return '<tr style="border-bottom:1px solid var(--border)">'
-          +'<td style="padding:7px 10px;font-family:var(--mono);font-weight:600;font-size:12px">'+o.dwg_no+'</td>'
-          +'<td style="padding:7px 10px;font-size:11px;color:var(--tx2)">'+(o.customer||'—')+'</td>'
-          +'<td style="padding:7px 10px;font-size:11px;color:var(--tx3)">'+(o.rework_by||'—')+'</td>'
+          +'<td style="padding:7px 10px;font-family:var(--mono);font-weight:600;font-size:12px">'+hEsc(o.dwg_no)+'</td>'
+          +'<td style="padding:7px 10px;font-size:11px;color:var(--tx2)">'+hEsc(o.customer||'—')+'</td>'
+          +'<td style="padding:7px 10px;font-size:11px;color:var(--tx3)">'+hEsc(o.rework_by||'—')+'</td>'
           +'<td style="padding:7px 10px;font-size:11px;font-family:var(--mono)">'+(o.rework_at?fmtQRDate(o.rework_at):'—')+'</td>'
           +'<td style="padding:7px 10px;text-align:center;font-size:11px;font-weight:700;color:'+(isNeg?'#f43f5e':'var(--amber)')+'">'+bd+'일'+(isNeg?' ⚠':'')+'</td>'
           +'</tr>';
@@ -7507,8 +7841,8 @@ var Analytics={
       +'<div style="flex:1;min-width:90px;text-align:center;padding:12px;background:var(--bg);border-radius:var(--r)"><div style="font-size:24px;font-weight:700;color:var(--amber)">'+maxD.toFixed(1)+'</div><div style="font-size:11px;color:var(--tx2)">최장(일)</div></div>'
       +'</div>';
     var rows=leadtimes.sort(function(a,b){return b.days-a.days;}).slice(0,15).map(function(l){
-      return '<tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 10px;font-family:var(--mono);font-size:12px;font-weight:600">'+l.dwg+'</td>'
-        +'<td style="padding:6px 10px;font-size:11px;color:var(--tx2)">'+(l.customer||'—')+'</td>'
+      return '<tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 10px;font-family:var(--mono);font-size:12px;font-weight:600">'+hEsc(l.dwg)+'</td>'
+        +'<td style="padding:6px 10px;font-size:11px;color:var(--tx2)">'+hEsc(l.customer||'—')+'</td>'
         +'<td style="padding:6px 10px;text-align:right;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--blue)">'+l.days.toFixed(1)+'일</td></tr>';
     }).join('');
     el.innerHTML=this.card('⏱ 리드타임 (출도→포장)',summary,'완료된 '+leadtimes.length+'건의 출도 시작부터 포장 완료까지 소요일')
@@ -7521,31 +7855,38 @@ var Analytics={
       el.innerHTML=this.card('📅 납기 준수율','<div style="text-align:center;padding:20px;color:var(--tx3);font-size:12px">납기가 등록된 완료 도면이 없습니다<br><span style="font-size:11px">납기 입력 + 완료 처리된 도면이 집계 대상입니다</span></div>');
       return;
     }
-    var lastStep=H_STEPS[H_STEPS.length-1].id;
-    var onTime=0,late=0;var detail=[];
+    var onTime=0,late=0,noTime=0;var detail=[];
     withDue.forEach(function(o){
+      var _ss=getStepsForType(o.step_type), lastStep=(_ss[_ss.length-1]||{}).id;
       var endLog=logsFor(o.dwg_no).filter(function(l){return logMatch(l,o)&&l.process===lastStep&&l.ended_at;})
         .sort(function(a,b){return new Date(b.ended_at)-new Date(a.ended_at);})[0];
-      var completedAt=endLog?new Date(endLog.ended_at):new Date();
+      // 마지막 공정을 찍지 않고 [완료 처리]·[납품 반영] 으로 끝낸 건은 언제 끝났는지 알 수 없다 (예전에는 오늘로 봐서 전부 지연)
+      if(!endLog){ noTime++; return; }
+      var completedAt=new Date(endLog.ended_at);
       var dueDate=new Date(o.due);dueDate.setHours(23,59,59);
       var isOnTime=completedAt<=dueDate;
       if(isOnTime)onTime++;else late++;
       var diffDays=Math.round((completedAt-dueDate)/(1000*60*60*24));
       detail.push({dwg:o.dwg_no,customer:o.customer,due:o.due,onTime:isOnTime,diff:diffDays});
     });
-    var total=onTime+late;var rate=Math.round(onTime/total*100);
+    var total=onTime+late;var rate=total?Math.round(onTime/total*100):0;
+    var _nt=noTime?' · 완료 시각을 모르는 '+noTime+'건은 뺐습니다 ([완료 처리]·[납품 반영] 으로 끝내 마지막 공정 기록이 없음)':'';
+    if(!total){
+      el.innerHTML=this.card('📅 납기 준수율','<div style="text-align:center;padding:20px;color:var(--tx3);font-size:12px">계산할 수 있는 건이 없습니다<br><span style="font-size:11px">마지막 공정을 찍은 완료 건이 있어야 합니다'+_nt+'</span></div>');
+      return;
+    }
     var summary='<div style="display:flex;gap:12px;flex-wrap:wrap">'
       +'<div style="flex:1;min-width:90px;text-align:center;padding:12px;background:rgba(16,185,129,.08);border-radius:var(--r);border:1px solid rgba(16,185,129,.2)"><div style="font-size:24px;font-weight:700;color:#10b981">'+rate+'%</div><div style="font-size:11px;color:var(--tx2)">준수율</div></div>'
       +'<div style="flex:1;min-width:90px;text-align:center;padding:12px;background:var(--bg);border-radius:var(--r)"><div style="font-size:24px;font-weight:700;color:var(--green)">'+onTime+'</div><div style="font-size:11px;color:var(--tx2)">준수</div></div>'
       +'<div style="flex:1;min-width:90px;text-align:center;padding:12px;background:rgba(244,63,94,.06);border-radius:var(--r)"><div style="font-size:24px;font-weight:700;color:#f43f5e">'+late+'</div><div style="font-size:11px;color:var(--tx2)">지연</div></div>'
       +'</div>';
     var rows=detail.sort(function(a,b){return b.diff-a.diff;}).map(function(d){
-      return '<tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 10px;font-family:var(--mono);font-size:12px;font-weight:600">'+d.dwg+'</td>'
-        +'<td style="padding:6px 10px;font-size:11px;color:var(--tx2)">'+(d.customer||'—')+'</td>'
+      return '<tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 10px;font-family:var(--mono);font-size:12px;font-weight:600">'+hEsc(d.dwg)+'</td>'
+        +'<td style="padding:6px 10px;font-size:11px;color:var(--tx2)">'+hEsc(d.customer||'—')+'</td>'
         +'<td style="padding:6px 10px;font-family:var(--mono);font-size:11px;color:var(--amber)">'+fmtYYMMDD(d.due)+'</td>'
         +'<td style="padding:6px 10px;text-align:center"><span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:'+(d.onTime?'rgba(16,185,129,.12)':'rgba(244,63,94,.12)')+';color:'+(d.onTime?'#10b981':'#f43f5e')+'">'+(d.onTime?'준수':(d.diff+'일 지연'))+'</span></td></tr>';
     }).join('');
-    el.innerHTML=this.card('📅 납기 준수율',summary,'납기 등록 + 완료된 '+total+'건 기준')
+    el.innerHTML=this.card('📅 납기 준수율',summary,'납기 등록 + 완료된 '+total+'건 기준'+_nt)
       +this.card('도면별 납기 현황','<table style="width:100%;border-collapse:collapse"><tbody>'+rows+'</tbody></table>');
   },
 };
@@ -7553,8 +7894,10 @@ var Analytics={
 // ════════════════════════════════════════
 // 버전 관리
 // ════════════════════════════════════════
-var APP_VER='v7.29';
+var APP_VER='v7.31';
 var VER_LOG=[
+  {v:'v7.31',d:'2026-12', t:'[최적화 · 오류 정리] ① 폰 공정현황 · 공정 이슈 · 재고 현황을 나눠 그려 빨리 열립니다 (아래로 내리면 이어서 나옴). 스캔할 때 안 보이는 현황판은 그리지 않습니다 ② 1분 자동 확인이 바뀐 것만 받습니다 — 다른 폰이 공정을 끝낸 것 · 납기를 고친 것도 보입니다 (서버에 수정 시각 칸을 만든 뒤부터) ③ 재고 현황이 「납품」 을 출하로 셉니다 ④ 분석의 납기 준수율에서 완료 시각을 모르는 건을 뺍니다 — 예전에는 전부 지연으로 셌습니다 ⑤ 폰에서 이슈 · 재고를 걸러 0건일 때 옛 카드가 남던 것 ⑥ 공정 이슈에서 예상일을 적으면 그 줄이 바로 바뀝니다 ⑦ 공정 구분 체크는 [저장] 을 눌러야 반영됩니다 ⑧ 검사를 찍으면 스캔 화면에 검사 ✔ ⑨ QR 이력이 6개월 · 1,000건까지 ⑩ 작업자 PC 메뉴에 남던 출도 항목 정리 ⑪ PO 엑셀 확인 창을 앱 안의 창으로'},
+  {v:'v7.30',d:'2026-12', t:'[스캔 · 저장 고침] ① 폰 카메라로 공정을 고르지 않고 찍으면 도면 카드가 바로 사라지던 것을 고쳤습니다 — 이제 어디까지 됐는지 조회할 수 있습니다 ② 끝난 공정을 다시 찍고 [다시 처리] 를 눌렀을 때 초록 화면이 안 뜨던 것 ③ QR 을 계속 비추고 있으면 또 읽혀 「이미 완료된 공정」 창이 뜨거나 확인 창이 저절로 취소되던 것 — 2.5초 치웠다 대거나 공정을 바꿀 때만 다시 읽습니다 ④ 작업중단 · 공정구분 · 납기 · 예상일 · 출력 표시를 저장할 때 바뀐 칸만 보냅니다. 예전에는 그 건의 모든 칸을 보내서, 오래 켜 둔 폰이 사무실에서 바꾼 납기 · 완료를 옛 값으로 되돌릴 수 있었습니다 ⑤ 라인 없이 등록된 옛 건에 라인이 채워지면 찍힌 기록도 같이 옮겨 진행이 사라지지 않습니다 ⑥ 「도면만 출력」 을 하면 서버에 빈 수주가 생기던 것 ⑦ 인터넷이 잠깐 끊겨 권한을 못 읽으면 「승인 대기」 대신 [다시 시도] 가 나옵니다 ⑧ 이름 · 도번에 넣은 코드가 화면에서 실행되지 않게 막았습니다'},
   {v:'v7.29',d:'2026-11', t:'[공정 이력관리] ① 검색창 옆에 기간 — 오늘 · 어제 · 이번 주 · 이번 달 · 지난 달 단추와 날짜 직접 넣기. 찍은 시각 기준이며 CSV 도 걸린 기간만 나간다. 고른 단추는 다음에 열 때도 그대로 ② 체크칸을 누른 채 끌면 여러 줄을 한꺼번에 체크 · 풀기, Shift+클릭은 범위. 끌다가 표 아래 끝에 닿으면 저절로 내려간다. 체크된 줄은 색으로 표시'},
   {v:'v7.28',d:'2026-11', t:'[폰 화면 정리] ① 줄바꿈: 한글이 낱말 중간에서 끊기던 것을 낱말 단위로. 공정 이력관리 표는 글자가 세로로 쪼개지지 않고 옆으로 밀어 본다 ② 폰 공정현황: 머리말 · 지표를 줄여 첫 화면에 목록이 보인다. 검색칸은 한 줄 가득 · 내려도 위에 붙어 있다. 납품 반영 · CSV 단추는 폰에서 감춤(PC 에서 쓰는 일) ③ 폰 카드: 도번을 맨 위에 크게 · 공정 진행 띠 · [공정 ▾] 을 누르면 공정별 작업자와 시각. 「MAKER 변경 (96종)호기」 처럼 붙던 「호기」 는 숫자일 때만 붙인다 ④ 스캔: 「현재 도면」 카드의 도번이 흰 글씨라 안 보이던 것을 고침. PO · 납기 · 찍힌 공정을 같이 보여 준다. 공정을 고르지 않고 찍으면 기록 없이 조회만 — 고른 공정을 한 번 더 누르면 풀린다 ⑤ 알림이 아래 메뉴를 가리지 않게 올림'},
   {v:'v7.27',d:'2026-11', t:'[점검 반영 — 저장 · 속도 · 화면 · 검색 · 정리] ① 저장: 공정 설정 · 공정 구분 설정 · QR 이력(추가 · 삭제 표시 · 되돌리기 · 전체) 저장이 실패해도 모르던 것을 알리게 했습니다. 이력 저장 재시도 결과도 확인합니다. ② 팝업은 창 밖을 눌러도 닫히지 않습니다(PM 포털과 같은 규칙) — 기록 수정 · 발주 고르기 · 버전 이력 · QR 보기 · 확인 창. 닫기 단추(확인 창은 Esc 도)로 닫습니다. ③ 속도: PDF 프로그램 3개(약 940KB)를 폰에서는 받지 않습니다 — 출도 화면을 열 때만. PC 는 예전과 같습니다. 시작할 때 설정 3번 묻던 것을 1번으로, 명단 보정은 하루 한 번 · 기다리지 않음. 공정현황을 그릴 때마다 메뉴에 없는 스탬프 목록까지 그리던 것을 뺐습니다. ④ 공정현황 조건 기억: 진행중/완료 · 묶기 · 고객사별 · 정렬 · 고객사가 새로고침해도 남습니다(브라우저마다). ⑤ 검색: 쉼표로 여러 도번을 한꺼번에(엑셀에서 여러 줄 복사해 붙이면 자동으로 이어짐), 검색어 노란 강조, 최근 검색 8개. 이력관리 검색도 같습니다. ⑥ 되돌리기: 한 건 납기 수정 · 일괄 완료 처리/취소 · 공정구분 변경 뒤 6초 동안 [↩ 되돌리기]. ⑦ 기초재고가 1,000도번을 넘으면 뒤가 잘리던 것 수정. 불러올 때 옛 공정 이름 정리가 걸리면 이력 전체를 다시 저장하던 것을 바뀐 기록만. ⑧ 공정 이슈의 내용 칸이 한 줄로 너무 잘려 안 읽히던 것을 두 줄까지 보이게. ⑨ 정리: 어디서도 부르지 않는 함수 16개 제거, 서버 연결 프로그램 버전 고정(못 받으면 예전 주소), QR 스캐너 프로그램 예비 주소 추가'},
@@ -7858,12 +8201,12 @@ function renderLogMgmt(){
     const chk=_selLogs.has(l.id)?'checked':'';
     return '<tr'+(chk?' class="lg-on"':'')+'>'
       +'<td class="lg-chk-td"><input type="checkbox" class="log-chk" data-lid="'+l.id+'" '+chk+' onchange="toggleLogSel(this.dataset.lid,this.checked)"></td>'
-      +'<td style="font-family:var(--mono);font-weight:600;font-size:12px">'+(l.dwg_no||'—')+'</td>'
+      +'<td style="font-family:var(--mono);font-weight:600;font-size:12px">'+hEsc(l.dwg_no||'—')+'</td>'
       +'<td style="font-family:var(--mono);font-size:11px;color:var(--tx2)">'+hEsc(l.po||'—')+'</td>'
       +'<td style="font-family:var(--mono);font-size:11px;color:var(--tx2);white-space:nowrap">'
         +((l.ord_ln||l.del_ln)?hEsc(l.ord_ln||'-')+' / '+hEsc(l.del_ln||'-'):'<span style="color:var(--tx3)">—</span>')+'</td>'
-      +'<td><span style="background:'+step.color+'18;color:'+step.color+';font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px">'+step.icon+' '+l.process+'</span>'+resBadge+'</td>'
-      +'<td>'+(l.worker||'—')+'</td>'
+      +'<td><span style="background:'+step.color+'18;color:'+step.color+';font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px">'+step.icon+' '+hEsc(l.process)+'</span>'+resBadge+'</td>'
+      +'<td>'+hEsc(l.worker||'—')+'</td>'
       +'<td style="font-family:var(--mono);font-size:11px;white-space:nowrap">'+fmt(l.started_at)+'</td>'
       +'<td style="font-family:var(--mono);font-size:11px;white-space:nowrap">'+fmt(l.ended_at)+'</td>'
       +'<td style="font-family:var(--mono);font-size:12px">'+dur+'</td>'
@@ -8035,7 +8378,7 @@ async function _deleteLogs(ids){
   if(sb){
     for(var i=0;i<ids.length;i+=200){
       var ch=ids.slice(i,i+200);
-      try{ var r=await sb.from('harness_logs').delete().in('id',ch); if(r&&r.error)ch.forEach(function(x){failed[x]=1;}); }
+      try{ var r=await sb.from('harness_logs').delete().in('id',ch); if(r&&r.error)ch.forEach(function(x){failed[x]=1;}); else DELTA.forget('harness_logs',ch); }
       catch(e){ ch.forEach(function(x){failed[x]=1;}); }
     }
   }
@@ -8169,9 +8512,9 @@ function renderList(){
     const pc=e.saved?'spill sp-d':e.qrURL?'spill sp-r':'spill sp-w';
     const pt=e.saved?'✓ 저장완료':e.qrURL?'◉ QR완료':'○ 대기';
     var matchedOrd=e.orderId?HS.orders.find(function(x){return x.id===e.orderId;}):null;
-    var matchBadge=matchedOrd?'<div style="font-size:9px;color:var(--green);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 0">🔗 '+(matchedOrd.dwg_no||'')+'</div>':'<div style="font-size:9px;color:var(--amber);padding:1px 0">⚠ 미연결</div>';
+    var matchBadge=matchedOrd?'<div style="font-size:9px;color:var(--green);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 0">🔗 '+hEsc(matchedOrd.dwg_no||'')+'</div>':'<div style="font-size:9px;color:var(--amber);padding:1px 0">⚠ 미연결</div>';
     d.innerHTML='<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:4px">'
-      +'<div style="flex:1;overflow:hidden"><div class="fi-name" title="'+e.file.name+'">'+e.file.name+'</div>'+matchBadge+'</div>'
+      +'<div style="flex:1;overflow:hidden"><div class="fi-name" title="'+hEsc(e.file.name)+'">'+hEsc(e.file.name)+'</div>'+matchBadge+'</div>'
       +'<button data-idx="'+i+'" onclick="removeFile(parseInt(this.dataset.idx),event)" style="background:rgba(220,38,38,.2);border:1px solid rgba(220,38,38,.4);color:#ff9999;cursor:pointer;font-size:12px;font-weight:700;line-height:1;padding:2px 7px;flex-shrink:0;border-radius:4px" title="삭제">✕</button>'
       +'</div>'
       +'<div class="fi-row"><span class="'+pc+'">'+pt+'</span><span class="fi-pg">'+e.totalPages+'p</span></div>';
@@ -8661,7 +9004,7 @@ var WO={
         var nm=self.fileNameOf(t,used);
         if(useZip)zip.file(nm,bytes);
         else{ self.download(bytes,nm); await new Promise(function(r){setTimeout(r,250);}); }
-        if(t.order){t.order.qr_printed=true;t.order.qr_printed_at=new Date().toISOString();hsSaveOrders([t.order]);
+        if(t.order){t.order.qr_printed=true;t.order.qr_printed_at=new Date().toISOString();hsPatchOrders(registeredOnly([t.order]),['qr_printed','qr_printed_at']);
           addQRHistoryEntry({drawingNo:t.order.dwg_no,customer:t.order.customer,project:t.order.project,unit:t.order.unit,qty:t.order.qty,po:t.order.po,qrSize:'공정'},nm);}
       }
       if(useZip){
@@ -8686,7 +9029,7 @@ var WO={
       var{PDFDocument}=(await loadPdfLibs(),PDFLib);
       var merged=await PDFDocument.create();
       // 전체 페이지 수 미리 계산 (꼬리말 {전체}용). 원본 쪽수와 출력 쪽수는 같다.
-      var _pgNo=0,_pgTotal=0;
+      var _pgNo=0,_pgTotal=0,_prAt=new Date().toISOString();   // 한 번에 뽑은 것은 같은 출력 시각 (한 묶음으로 저장)
       var _woSet=(self.mode==='wo'&&typeof WOC!=='undefined');
       // {전체} 는 머릿말·꼬리말 어디에 있든 센다. 고객사 구성(지시서·도면 부수)까지 넣어 센다.
       if(typeof WOC!=='undefined'&&WOC._usesTotal(self)){
@@ -8713,11 +9056,11 @@ var WO={
           for(var pi=0;pi<pages.length;pi++){ merged.addPage(pages[pi]); _pgNo++; }
         }
         // 출력 표시
-        if(t.order){t.order.qr_printed=true;t.order.qr_printed_at=new Date().toISOString();
+        if(t.order){t.order.qr_printed=true;t.order.qr_printed_at=_prAt;
           addQRHistoryEntry({drawingNo:t.order.dwg_no,customer:t.order.customer,project:t.order.project,unit:t.order.unit,qty:t.order.qty,po:t.order.po,qrSize:'공정'},self.outName()+'_병합.pdf');}
       }
       // 출력 표시한 건만 저장 (예전에는 수주 전체를 올려 다른 PC 가 바꾼 값을 되돌렸다)
-      hsSaveOrders&&hsSaveOrders(targets.map(function(t){return t.order;}).filter(Boolean));
+      hsPatchOrders(registeredOnly(targets.map(function(t){return t.order;})),['qr_printed','qr_printed_at']);
       var bytes=await merged.save();
       self.download(bytes,self.outName()+'_'+isoToLocalYMD(new Date().toISOString())+'.pdf');
       renderStatus&&renderStatus();
@@ -8735,6 +9078,11 @@ var WO={
     setTimeout(function(){URL.revokeObjectURL(url);},1000);
   }
 };
+// 등록된 수주만 (「도면만 출력」 은 등록이 없는데, 예전에는 출력 표시를 저장하며 do_… 라는 빈 수주가 서버에 생겼다)
+function registeredOnly(list){
+  var ids={}; HS.orders.forEach(function(o){ ids[o.id]=1; });
+  return (list||[]).filter(function(o){ return o&&ids[o.id]; });
+}
 // 저장된 설정 복원 + 화면 반영
 // 항목 단추가 어느 칸으로 들어갈지 — 마지막에 손댄 칸을 기억한다
 document.addEventListener('focusin',function(e){
@@ -9342,7 +9690,7 @@ DQ.readExcel=function(input){
   var file=input.files&&input.files[0]; if(!file)return; input.value='';
   loadXLSX(function(){
     var reader=new FileReader();
-    reader.onload=function(ev){
+    reader.onload=async function(ev){
       try{
         var wb=xlsxReadBytes(new Uint8Array(ev.target.result));
         var ws=wb.Sheets[wb.SheetNames[0]];
@@ -9438,9 +9786,8 @@ DQ.readExcel=function(input){
           +(proj.trim()?' · 프로젝트 '+proj.trim():'')
           +(skipped.length?'\n\n※ 도면번호로 읽을 수 없어 뺀 줄 '+skipped.length+'개:\n  '+skipped.slice(0,5).join('\n  ')+(skipped.length>5?'\n  …':''):'')
           +(DQ._defer?'\n\n※ 지금은 읽어만 둡니다. [만들기] 로 출력하는 건만 등록됩니다.\n\n읽을까요?':'\n\n등록할까요?');
-        if(!confirm(msg)){ DQ._defer=false; return; }
-
         var _dry=!!DQ._defer; DQ._defer=false;
+        if(!await askYes(_dry?'PO 엑셀 읽기':'PO 엑셀 등록',msg,{okText:_dry?'읽기':'등록'}))return;
         var res=hsRegisterOrders(list,{matchBy:'auto', via:'엑셀', dry:_dry});
         self.xlRows=list.map(function(n,i){
           return {dwg_no:n.dwg_no, rev:n.rev, brev:metas[i].brev, desc:metas[i].desc, order:res.orders[i]};
@@ -9466,7 +9813,7 @@ setTimeout(function(){
   var s=document.getElementById('dq-xl-type'); if(!s)return;
   try{
     s.innerHTML=(H_STEP_TYPES||[]).map(function(t){
-      return '<option value="'+t.code+'">'+t.code+'형 — '+(t.label||t.name||'')+'</option>';
+      return '<option value="'+hEsc(t.code)+'">'+hEsc(t.code)+'형 — '+hEsc(t.label||t.name||'')+'</option>';
     }).join('')||'<option value="A">A형</option>';
   }catch(e){ s.innerHTML='<option value="A">A형</option>'; }
 },80);
@@ -9617,8 +9964,8 @@ function renderOrderStampList(){
     loadedCount++;
     loadedHtml+='<div onclick="selectFile('+idx+')" style="position:relative;padding:9px 12px;padding-right:30px;border-bottom:1px solid var(--border);cursor:pointer;'+(isSelected?'background:var(--blue-lt);border-left:3px solid var(--blue);':'')+'">'
       +'<div style="display:flex;align-items:center;gap:4px;margin-bottom:2px;flex-wrap:wrap">'
-        +'<span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px" title="'+name+'">'+name+'</span>'+statusBadge+'</div>'
-      +(order?'<div style="font-size:10px;color:var(--tx2)">'+[order.customer,order.project,order.po?'PO:'+order.po:''].filter(Boolean).join(' · ')+'</div>':'<div style="font-size:10px;color:var(--tx3)">📂 클릭하여 파일 선택 대기</div>')
+        +'<span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px" title="'+hEsc(name)+'">'+hEsc(name)+'</span>'+statusBadge+'</div>'
+      +(order?'<div style="font-size:10px;color:var(--tx2)">'+hEsc([order.customer,order.project,order.po?'PO:'+order.po:''].filter(Boolean).join(' · '))+'</div>':'<div style="font-size:10px;color:var(--tx3)">📂 클릭하여 파일 선택 대기</div>')
       +'<button onclick="event.stopPropagation();removeStampEntry(this)" data-idx="'+idx+'" style="position:absolute;top:7px;right:5px;border:1px solid rgba(220,38,38,.4);background:rgba(220,38,38,.15);color:#ff9999;cursor:pointer;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;line-height:1.4">✕</button>'
     +'</div>';
   });
@@ -9634,17 +9981,17 @@ function renderOrderStampList(){
     var clickable=fileInfo||!hasFolderScan;
     if(hasFolderScan&&!fileInfo)return;
     pendingCount++;
-    var hint=hasFolderScan&&fileInfo?'<div style="font-size:9px;color:var(--green);margin-top:2px">✅ '+fileInfo.name+'</div>':'<div style="font-size:9px;color:var(--tx3);margin-top:2px">📂 클릭하여 파일 선택</div>';
+    var hint=hasFolderScan&&fileInfo?'<div style="font-size:9px;color:var(--green);margin-top:2px">✅ '+hEsc(fileInfo.name)+'</div>':'<div style="font-size:9px;color:var(--tx3);margin-top:2px">📂 클릭하여 파일 선택</div>';
     pendingHtml+='<div style="position:relative;border-bottom:1px solid var(--border)">'
       +'<div onclick="'+(clickable?'clickOrderStamp(\''+o.id+'\')':'')+'" style="padding:9px 12px;padding-right:30px;'+(clickable?'cursor:pointer;':'cursor:default;opacity:0.5;')+'">'
       +'<div style="display:flex;align-items:center;gap:4px">'
-        +'<span style="font-family:var(--mono);font-size:11px;font-weight:600;color:var(--tx2)">'+(o.dwg_no||'—')+'</span>'
+        +'<span style="font-family:var(--mono);font-size:11px;font-weight:600;color:var(--tx2)">'+hEsc(o.dwg_no||'—')+'</span>'
         +(o._fromCsv?'<span style="font-size:8px;background:rgba(217,119,6,.12);color:#d97706;padding:1px 4px;border-radius:2px">CSV</span>':'')
         +(o.qr_printed?'<span style="font-size:9px;color:var(--green)">✅</span>':'')
         +(o.rework?'<span style="font-size:8px;background:rgba(244,63,94,.12);color:#f43f5e;padding:1px 4px;border-radius:2px">재작업</span>':'')
       +'</div>'
-      +'<div style="font-size:10px;color:var(--tx3)">'+[o.customer,o.project,o.po?'PO:'+o.po:''].filter(Boolean).join(' · ')+'</div>'+hint+'</div>'
-      +'<button onclick="event.stopPropagation();hidePendingOrder(\''+o.id+'\',\''+normDwg(o.dwg_no||'')+'\','+!!o._fromCsv+')" style="position:absolute;top:7px;right:5px;border:1px solid rgba(220,38,38,.4);background:rgba(220,38,38,.15);color:#ff9999;cursor:pointer;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;line-height:1.4">✕</button>'
+      +'<div style="font-size:10px;color:var(--tx3)">'+hEsc([o.customer,o.project,o.po?'PO:'+o.po:''].filter(Boolean).join(' · '))+'</div>'+hint+'</div>'
+      +'<button onclick="event.stopPropagation();hidePendingOrder(\''+o.id+'\',\''+dueArg(normDwg(o.dwg_no||''))+'\','+!!o._fromCsv+')" style="position:absolute;top:7px;right:5px;border:1px solid rgba(220,38,38,.4);background:rgba(220,38,38,.15);color:#ff9999;cursor:pointer;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;line-height:1.4">✕</button>'
     +'</div>';
   });
   var pill=document.getElementById('cntPill');if(pill)pill.textContent=loadedCount+(pendingCount?'+'+pendingCount:'');
@@ -10291,7 +10638,7 @@ var STK={
       if(!a.rev &&o.rev)      a.rev=o.rev;
       var q=Number(o.qty)||1;
       var packed=(getStepSt(o,'포장').s==='done');
-      var shipped=(getStepSt(o,'출하').s==='done');
+      var shipped=(getStepSt(o,'출하').s==='done'||getStepSt(o,'납품').s==='done');   // 현장 설정은 「납품」
       if(packed) a.pack+=q; else a.waiting+=q;
       if(shipped) a.ship+=q;
     }
@@ -10373,6 +10720,7 @@ var STK={
     var hm=document.getElementById('stk-hm'); if(hm){ hm.style.borderColor=STK.onlyMinus?'var(--red)':'var(--border)'; hm.style.color=STK.onlyMinus?'var(--red)':'var(--tx2)'; hm.style.background=STK.onlyMinus?'#fef2f2':'var(--bg)'; }
 
     if(!rows.length){
+      mobEmpty('stock','stk-mob',all.length?'조건에 맞는 품목이 없습니다':'등록된 도면이 없습니다');
       body.innerHTML='<tr><td colspan="8" style="padding:32px;text-align:center;color:var(--tx3)">'+
         (all.length?'조건에 맞는 품목이 없습니다':'등록된 도면이 없습니다')+'</td></tr>';
       return;
@@ -10389,7 +10737,8 @@ var STK={
         var host=(tw&&tw.parentElement&&tw.parentElement.parentElement)||document.getElementById('pg-stock');
         host.appendChild(sm); }
       sm.style.display='';
-      sm.innerHTML=rows.length?rows.map(function(r){
+      LZ.fill('stock',sm,rows.length,function(_i){
+        var r=rows[_i];
         var col=r.cur<0?'var(--red)':(r.cur>0?'var(--green)':'var(--tx3)');
         return '<div style="background:#fff;border:1px solid var(--border);border-radius:var(--r2);padding:12px 14px;margin-bottom:9px">'
           +'<div style="display:flex;align-items:flex-start;gap:10px">'
@@ -10409,10 +10758,11 @@ var STK={
             +'<div style="flex:1;text-align:center"><div style="color:var(--tx3)">출하</div><div style="font-family:var(--mono);font-weight:700;color:var(--tx2)">'+STK._n(r.ship)+'</div></div>'
           +'</div>'
         +'</div>';
-      }).join(''):'<div style="background:#fff;border:1px solid var(--border);border-radius:var(--r2);padding:34px;text-align:center;color:var(--tx3);font-size:13px">해당하는 품목이 없습니다</div>';
+      },{size:60,sig:'m'+[STK.q,STK.hideZero,STK.onlyMinus,STK.sort.key,STK.sort.dir].join('|')});
       return;
     }
-    body.innerHTML=rows.map(function(r){
+    LZ.fill('stock',body,rows.length,function(_i){
+      var r=rows[_i];
       var neg=(r.cur<0), zero=(r.cur===0);
       var curCol=neg?'color:var(--red);font-weight:800':(zero?'color:var(--tx3)':'color:var(--green);font-weight:800');
       var sub=[r.cust,r.proj].filter(Boolean).join(' · ');
@@ -10427,7 +10777,7 @@ var STK={
         '<td style="padding:9px 12px;'+mono+';'+curCol+'">'+STK._n(r.cur)+'</td>'+
         '<td ondblclick="STK.edit(this,\''+STK._q(r.dwg)+'\',\'memo\')" title="더블클릭해 수정" style="padding:9px 12px;color:var(--tx3);cursor:cell;background:#fafbff;min-width:120px">'+(r.memo?STK._esc(r.memo):'<span style="opacity:.5">—</span>')+'</td>'+
       '</tr>';
-    }).join('');
+    },{size:150,cols:8,sig:'p'+[STK.q,STK.hideZero,STK.onlyMinus,STK.sort.key,STK.sort.dir].join('|')});
   },
 
   _card:function(label,val,note,tone){
@@ -10442,7 +10792,7 @@ var STK={
   },
   _n:function(v){ return String(Number(v)||0).replace(/\B(?=(\d{3})+(?!\d))/g,','); },
   _esc:function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); },
-  _q:function(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); },
+  _q:function(s){ return STK._esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")); },
 
   // ── 셀 직접 수정 ──
   edit:function(td,dwg,field){
@@ -10657,7 +11007,39 @@ function loadQrLib(cb){
     document.head.appendChild(s);
   })(0);
 }
+// 카메라가 QR 을 읽을 때마다 온다 (v7.30).
+//   예전에는 확인 창을 기다리지 않고 바로 「현재 도면」 을 비워서 ① 조회만 해도 카드가 사라지고
+//   ② [다시 처리] 를 누르면 오류가 났다. ③ 같은 QR 을 계속 비추면 1.5초마다 또 읽었다.
+var _scanBusyAt=0,_scanTok=0;
+async function onCamScan(text){
+  if(!text)return;
+  if(ASK._res)return;                                        // 확인 창이 떠 있으면 무시한다 (창이 저절로 취소되던 것)
+  const now=Date.now();
+  if(_scanBusyAt&&now-_scanBusyAt<30000)return;              // 앞 스캔을 처리하는 중
+  const isStep=text.startsWith(QR_PREFIX);
+  const key=isStep?text:((HS.selStep||'')+'|'+text);
+  // 계속 비추는 동안은 한 번만 — QR 을 2.5초 치웠다 다시 대거나 공정을 바꾸면 새로 읽는다
+  if(key===_lastScan&&now-_lastScanTime<2500){ _lastScanTime=now; return; }
+  _lastScan=key;_lastScanTime=now;
+  const tok=++_scanTok, timeMode=HS.timeMode;
+  const lookup=!isStep&&!HS.selStep&&!HS.alarmPending;       // 공정을 안 고르고 찍음 = 조회만
+  _scanBusyAt=now;
+  try{if(_camScanner&&_camScanner.pause)_camScanner.pause();}catch(e){}
+  if(navigator.vibrate)navigator.vibrate(60);
+  if(isStep&&!timeMode)HS.job=null;                          // 조회해 둔 도면에 공정 QR 이 바로 찍히지 않게
+  try{
+    const p=handleQRInput(text);
+    if(timeMode)stopCamera();
+    await p;
+  }catch(e){ console.error(e); toast('스캔 처리 중 오류: '+((e&&e.message)||e),'err'); }
+  if(tok!==_scanTok)return;                                  // 그사이 카메라를 껐거나 새 스캔이 시작됐으면 손대지 않는다
+  _scanBusyAt=0;_lastScanTime=Date.now();
+  if(timeMode)return;
+  if(!lookup){ HS.job=null;renderScanJobArea();renderScanActions();renderScanStepIndicator(); }   // 조회면 카드를 남긴다
+  setTimeout(function(){try{if(_camScanner&&_camScanner.resume)_camScanner.resume();}catch(e){}},900);
+}
 function toggleCamera(){
+  _scanBusyAt=0;_scanTok++;
   const btn=document.getElementById('cam-toggle-btn');const reader=document.getElementById('cam-reader');
   if(_camScanner){
     _camScanner.stop().catch(function(){}).finally(function(){_camScanner=null;if(reader)reader.style.display='none';if(btn){btn.textContent='📷 카메라로 스캔';btn.classList.remove('active');}});
@@ -10670,25 +11052,11 @@ function toggleCamera(){
   loadQrLib(function(){
     if(!reader)return;reader.style.display='block';_lastScan='';_lastScanTime=0;toast('📷 카메라 준비 중 — 1초 뒤 QR을 대주세요','ok');_camScanner=new Html5Qrcode('cam-reader');
     _camScanner.start({facingMode:'environment'},{fps:20,qrbox:{width:280,height:280},aspectRatio:1.0,disableFlip:true,videoConstraints:{facingMode:{exact:'environment'},width:{ideal:1280,min:640},height:{ideal:720,min:480}}},
-      function(text){
-        const now=Date.now();if(text===_lastScan&&now-_lastScanTime<1500)return;_lastScan=text;_lastScanTime=now;
-        try{if(_camScanner&&_camScanner.pause)_camScanner.pause();}catch(e){}
-        handleQRInput(text);if(navigator.vibrate)navigator.vibrate(60);
-        if(!HS.timeMode){HS.job=null;renderScanJobArea();renderScanActions();renderScanStepIndicator();
-          setTimeout(function(){try{if(_camScanner&&_camScanner.resume)_camScanner.resume();}catch(e){}},900);
-        }else{stopCamera();}
-      },function(){}).then(function(){if(btn){btn.textContent='⏹ 카메라 중지';btn.classList.add('active');}}).catch(function(err){
+      onCamScan,function(){}).then(function(){if(btn){btn.textContent='⏹ 카메라 중지';btn.classList.add('active');}}).catch(function(err){
         const msg2=err&&err.message||String(err);
         if(msg2.includes('Overconstrained')||msg2.includes('constraint')){
           _camScanner=new Html5Qrcode('cam-reader');
-          _camScanner.start({facingMode:'environment'},{fps:15,qrbox:{width:260,height:260},disableFlip:true},function(text){
-            const now2=Date.now();if(text===_lastScan&&now2-_lastScanTime<1500)return;_lastScan=text;_lastScanTime=now2;
-            try{if(_camScanner&&_camScanner.pause)_camScanner.pause();}catch(e){}
-            handleQRInput(text);if(navigator.vibrate)navigator.vibrate(60);
-            if(!HS.timeMode){HS.job=null;renderScanJobArea();renderScanActions();renderScanStepIndicator();
-              setTimeout(function(){try{if(_camScanner&&_camScanner.resume)_camScanner.resume();}catch(e){}},900);
-            }else{stopCamera();}
-          },function(){}).then(function(){if(btn){btn.textContent='⏹ 카메라 중지';btn.classList.add('active');}}).catch(function(){
+          _camScanner.start({facingMode:'environment'},{fps:15,qrbox:{width:260,height:260},disableFlip:true},onCamScan,function(){}).then(function(){if(btn){btn.textContent='⏹ 카메라 중지';btn.classList.add('active');}}).catch(function(){
             if(reader)reader.style.display='none';if(btn){btn.textContent='📷 카메라로 스캔';btn.classList.remove('active');}_camScanner=null;
             showCamError('카메라를 시작할 수 없습니다. 브라우저 권한을 확인하세요.');});
           return;
@@ -10703,10 +11071,11 @@ function toggleCamera(){
 }
 function showCamError(msg){
   const reader=document.getElementById('cam-reader');
-  if(reader){reader.style.display='block';reader.innerHTML='<div style="background:rgba(211,59,59,.12);border:1.5px solid var(--red);border-radius:var(--r);padding:14px 16px;font-size:12px;color:var(--tx2);white-space:pre-line;line-height:1.7">⚠️ '+msg+'</div>';}
+  if(reader){reader.style.display='block';reader.innerHTML='<div style="background:rgba(211,59,59,.12);border:1.5px solid var(--red);border-radius:var(--r);padding:14px 16px;font-size:12px;color:var(--tx2);white-space:pre-line;line-height:1.7">⚠️ '+hEsc(msg)+'</div>';}
   const btn=document.getElementById('cam-toggle-btn');if(btn){btn.textContent='📷 카메라로 스캔';btn.classList.remove('active');}
 }
 function stopCamera(){
+  _scanBusyAt=0;_scanTok++;
   if(!_camScanner)return;
   _camScanner.stop().catch(function(){}).finally(function(){_camScanner=null;const reader=document.getElementById('cam-reader');if(reader)reader.style.display='none';const btn=document.getElementById('cam-toggle-btn');if(btn){btn.textContent='📷 카메라로 스캔';btn.classList.remove('active');}});
 }
@@ -10816,7 +11185,7 @@ function ssRenderList(){
   if(!SS.files.length){el.innerHTML='<div style="padding:20px;text-align:center;font-size:10px;color:var(--tx3)">파일 없음<br>📄 파일 추가 버튼 또는<br>우측 뷰어에 드래그</div>';return;}
   el.innerHTML=SS.files.map(function(e,i){
     var sel=SS.idx===i;
-    return '<div onclick="ssSelectFile('+i+')" style="padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer;position:relative;padding-right:28px;'+(sel?'background:var(--blue-lt);border-left:3px solid var(--blue)':'')+'"><div style="font-size:10px;font-weight:700;color:'+(sel?'var(--blue)':'var(--tx)')+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(e.drawingNo||e.file.name)+'</div><div style="font-size:9px;color:var(--tx3);margin-top:1px">'+(e.customer||'고객사 미입력')+(e.po?' · '+e.po:'')+(e.qrURL?' ✅':'')+(e.saved?' 💾':'')+'</div><button onclick="event.stopPropagation();ssRemoveFile('+i+')" style="position:absolute;top:6px;right:4px;border:1px solid rgba(220,38,38,.35);background:rgba(220,38,38,.12);color:#ff9999;font-size:10px;font-weight:700;padding:0 5px;border-radius:3px;cursor:pointer">✕</button></div>';
+    return '<div onclick="ssSelectFile('+i+')" style="padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer;position:relative;padding-right:28px;'+(sel?'background:var(--blue-lt);border-left:3px solid var(--blue)':'')+'"><div style="font-size:10px;font-weight:700;color:'+(sel?'var(--blue)':'var(--tx)')+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+hEsc(e.drawingNo||e.file.name)+'</div><div style="font-size:9px;color:var(--tx3);margin-top:1px">'+hEsc(e.customer||'고객사 미입력')+(e.po?' · '+hEsc(e.po):'')+(e.qrURL?' ✅':'')+(e.saved?' 💾':'')+'</div><button onclick="event.stopPropagation();ssRemoveFile('+i+')" style="position:absolute;top:6px;right:4px;border:1px solid rgba(220,38,38,.35);background:rgba(220,38,38,.12);color:#ff9999;font-size:10px;font-weight:700;padding:0 5px;border-radius:3px;cursor:pointer">✕</button></div>';
   }).join('');
   var pill=document.getElementById('ssCntPill');if(pill)pill.textContent=SS.files.length;
 }
@@ -11033,9 +11402,10 @@ function ssSaveToOrders(entry){
   var isDup=HS.orders.some(function(o){if(normDwg(o.dwg_no)!==normDwg(entry.drawingNo))return false;return (o.po||'')===(entry.po||'')&&(o.project||'')===(entry.project||'')&&(o.unit||'')===(entry.unit||'')&&(o.ord_ln||'')===(entry.ol||'')&&(o.del_ln||'')===(entry.dl||'');});
   if(isDup)return;
   var now=new Date().toISOString();
-  HS.orders.unshift({id:hsGenId(),dwg_no:entry.drawingNo,customer:entry.customer||'',project:entry.project||'',unit:entry.unit||'',qty:entry.qty||1,po:entry.po||'',ord_ln:entry.ol||'',del_ln:entry.dl||'',due:normDueToISO(entry.due||''),step_type:'A',manually_done:false,qr_printed:true,qr_printed_at:now,created_at:now});
-  if(H_STEPS.length>0){HS.logs.unshift({id:hsGenId(),dwg_no:entry.drawingNo,customer:entry.customer||'',project:entry.project||'',unit:entry.unit||'',qty:entry.qty||1,worker:HS.worker||'단건QR',process:H_STEPS[0].id,started_at:now,ended_at:now,duration_min:0});}
-  hsSaveOrders();hsSaveLogs();
+  var _no={id:hsGenId(),dwg_no:entry.drawingNo,customer:entry.customer||'',project:entry.project||'',unit:entry.unit||'',qty:entry.qty||1,po:entry.po||'',ord_ln:entry.ol||'',del_ln:entry.dl||'',due:normDueToISO(entry.due||''),step_type:'A',manually_done:false,qr_printed:true,qr_printed_at:now,created_at:now}, _nl=null;
+  HS.orders.unshift(_no);
+  if(H_STEPS.length>0){_nl={id:hsGenId(),dwg_no:entry.drawingNo,customer:entry.customer||'',project:entry.project||'',unit:entry.unit||'',qty:entry.qty||1,worker:HS.worker||'단건QR',process:H_STEPS[0].id,started_at:now,ended_at:now,duration_min:0};HS.logs.unshift(_nl);}
+  hsSaveOrders([_no]);if(_nl)hsSaveLogs([_nl]);
 }
 // SS QR 리사이즈
 (function(){
@@ -11079,7 +11449,7 @@ function ssSaveToOrders(entry){
 // QR 이력
 // ════════════════════════════════════════
 var QR_HIST_KEY='hs_qr_history';
-function loadQRHistory(){try{var all=JSON.parse(localStorage.getItem(QR_HIST_KEY)||'[]');var cutoff=new Date();cutoff.setMonth(cutoff.getMonth()-2);return all.filter(function(r){return !r.ts||new Date(r.ts)>=cutoff;});}catch(e){return[];}}
+function loadQRHistory(){try{var all=JSON.parse(localStorage.getItem(QR_HIST_KEY)||'[]');var cutoff=new Date();cutoff.setMonth(cutoff.getMonth()-6);return all.filter(function(r){return !r.ts||new Date(r.ts)>=cutoff;});}catch(e){return[];}}
 function saveQRHistory(hist){try{localStorage.setItem(QR_HIST_KEY,JSON.stringify(hist));}catch(e){}}
 // QR 발행 기록. 누가 언제 무엇을 뽑았는지 서버에 남긴다.
 async function addQRHistoryEntry(entry,fileName){
@@ -11102,7 +11472,7 @@ async function addQRHistoryEntry(entry,fileName){
     ord_ln:entry.ol||order&&order.ord_ln||'', del_ln:entry.dl||order&&order.del_ln||'',
     rev:entry.rev||order&&order.rev||'', pages:entry.pages||null,
     issued_by:who, issued_email:mail, kind:kind, customer_tab:tab, deleted:false};
-  var hist=loadQRHistory();hist.unshift(rec);if(hist.length>300)hist=hist.slice(0,300);saveQRHistory(hist);
+  var hist=loadQRHistory();hist.unshift(rec);if(hist.length>1000)hist=hist.slice(0,1000);saveQRHistory(hist);
   var sb=getSB();
   if(sb){
     sb.from('harness_qr_history').insert({
@@ -11116,8 +11486,9 @@ async function addQRHistoryEntry(entry,fileName){
 }
 async function loadQRHistoryRemote(){
   var sb=getSB();if(!sb)return;var twoMonthsAgo=new Date();twoMonthsAgo.setMonth(twoMonthsAgo.getMonth()-6);
-  try{var r=await sb.from('harness_qr_history').select('*').gte('ts',twoMonthsAgo.toISOString()).order('ts',{ascending:false}).limit(300);
-    if(r.data&&r.data.length){saveQRHistory(r.data.map(function(d){return{
+  try{var r=await sb.from('harness_qr_history').select('*').gte('ts',twoMonthsAgo.toISOString()).order('ts',{ascending:false}).limit(1000);
+    if(r.error)console.warn('qr_hist load',r.error);
+    if(r.data&&r.data.length){saveQRHistory(r.data.filter(okRow).map(function(d){return{
       id:d.id, ts:d.ts, fileName:d.file_name||'', dwg_no:d.dwg_no||'',
       customer:d.customer||'', project:d.project||'', unit:d.unit||'',
       qty:d.qty||1, qr_size:d.qr_size||30, po:d.po||'',
@@ -11183,7 +11554,7 @@ var QRH={
     document.getElementById('qrh-qr-s').innerHTML=
       [r.customer, r.project].filter(Boolean).map(hEsc).join(' · ')
       +(r.po?'<br>'+hEsc(r.po)+((r.ord_ln||r.del_ln)?' '+hEsc(r.ord_ln||'-')+'/'+hEsc(r.del_ln||'-'):''):'')
-      +(r.qty?' · 수량 '+r.qty:'')
+      +(r.qty?' · 수량 '+hEsc(r.qty):'')
       +(m?'':'<br><span style="color:var(--amber)">※ 등록된 수주가 없어 QR 에 주문번호가 빠집니다</span>');
     document.getElementById('qrh-qr-p').textContent=pl;
     document.getElementById('qrh-qr').classList.remove('hidden');
@@ -11194,10 +11565,10 @@ var QRH={
     var t=document.getElementById('qrh-qr-t').textContent;
     var s=document.getElementById('qrh-qr-s').innerText;
     var w=window.open('','_blank','width=420,height=560');
-    w.document.write('<html><head><title>'+t+'</title><style>body{font-family:sans-serif;text-align:center;padding:30px}'
+    w.document.write('<html><head><title>'+hEsc(t)+'</title><style>body{font-family:sans-serif;text-align:center;padding:30px}'
       +'h2{font-size:19px;margin:14px 0 4px}p{font-size:13px;color:#555;white-space:pre-line;margin:0}'
       +'img{width:260px;height:260px;image-rendering:pixelated}</style></head><body>'
-      +box.innerHTML+'<h2>'+t+'</h2><p>'+s.replace(/</g,'&lt;')+'</p></body></html>');
+      +box.innerHTML+'<h2>'+hEsc(t)+'</h2><p>'+s.replace(/</g,'&lt;')+'</p></body></html>');
     w.document.close(); setTimeout(function(){ w.print(); },250);
   },
   // 그 도번으로 다시 출도하러 간다
@@ -11269,8 +11640,8 @@ function _renderQRHistRows(){
       +'<td style="padding:7px 12px;font-size:11px">'+hEsc(r.customer||'—')+'</td>'
       +'<td style="padding:7px 12px;font-size:11px;color:var(--tx2)">'+hEsc(r.project||'—')+'</td>'
       +'<td style="padding:7px 12px;font-family:var(--mono);font-size:10px;color:var(--blue)">'+hEsc(r.po||'—')+line+'</td>'
-      +'<td style="padding:7px 12px;text-align:center">'+(r.qty||1)+'</td>'
-      +'<td style="padding:7px 12px;text-align:center;color:var(--tx2)">'+(r.qr_size||30)+'mm</td>'
+      +'<td style="padding:7px 12px;text-align:center">'+(parseInt(r.qty,10)||1)+'</td>'
+      +'<td style="padding:7px 12px;text-align:center;color:var(--tx2)">'+hEsc(r.qr_size||30)+'mm</td>'
       +'<td style="padding:7px 12px;font-size:10px;color:var(--tx3);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+hEsc(r.fileName||'')+'">'+hEsc(r.fileName||'—')+'</td>'
       +'<td style="padding:7px 4px;text-align:center">'
         +(del
@@ -11314,8 +11685,8 @@ async function clearQRHistory(){
   hist.forEach(function(r){ if(!r.deleted){ r.deleted=true; r.deleted_at=now; r.deleted_by=who; ids.push(r.id); } });
   saveQRHistory(hist); _renderQRHistRows();
   var sb=getSB();
-  if(sb&&ids.length)sb.from('harness_qr_history').update({deleted:true,deleted_at:now,deleted_by:who})
-        .in('id',ids).then(function(r){ if(r&&r.error)saveFail('QR 이력 삭제 표시',r.error); }).catch(function(e){ saveFail('QR 이력 삭제 표시',e); });
+  for(var qi=0;sb&&qi<ids.length;qi+=100)sb.from('harness_qr_history').update({deleted:true,deleted_at:now,deleted_by:who})
+        .in('id',ids.slice(qi,qi+100)).then(function(r){ if(r&&r.error)saveFail('QR 이력 삭제 표시',r.error); }).catch(function(e){ saveFail('QR 이력 삭제 표시',e); });
   toast(ids.length+'건을 삭제 표시했습니다','ok');
 }
 function exportQRHistCSV(){
@@ -11348,7 +11719,7 @@ function updateOrderLinkBar(entry){
   var bar=document.getElementById('orderLinkBar');var info=document.getElementById('orderLinkInfo');if(!bar||!info)return;
   if(!entry){bar.style.display='none';return;}bar.style.display='flex';
   if(entry.orderId){var o=HS.orders.find(function(x){return x.id===entry.orderId;});
-    if(o){info.innerHTML='<span style="color:#7dd3fc;font-weight:700">'+(o.dwg_no||'—')+'</span>  <span style="color:rgba(255,255,255,.6)">'+[o.customer,o.project,o.po?'PO:'+o.po:''].filter(Boolean).join(' · ')+'</span>'+(o.qr_printed?'  <span style="font-size:10px;background:rgba(13,171,106,.3);color:#6ee7b7;padding:1px 6px;border-radius:3px;margin-left:4px">출력완료 '+fmtQRDate(o.qr_printed_at)+'</span>':'');}
+    if(o){info.innerHTML='<span style="color:#7dd3fc;font-weight:700">'+hEsc(o.dwg_no||'—')+'</span>  <span style="color:rgba(255,255,255,.6)">'+hEsc([o.customer,o.project,o.po?'PO:'+o.po:''].filter(Boolean).join(' · '))+'</span>'+(o.qr_printed?'  <span style="font-size:10px;background:rgba(13,171,106,.3);color:#6ee7b7;padding:1px 6px;border-radius:3px;margin-left:4px">출력완료 '+fmtQRDate(o.qr_printed_at)+'</span>':'');}
     else{info.textContent='연결된 발주 (ID: '+entry.orderId+')';}
   }else{info.innerHTML='<span style="color:rgba(255,255,255,.5)">미연결 — 발주 선택 버튼으로 공정현황과 연결하세요</span>';}
 }
@@ -11363,8 +11734,8 @@ function renderOrderPicker(){
   if(!list.length){el.innerHTML='<div style="padding:20px;text-align:center;color:var(--tx3);font-size:12px">'+(unprintedOnly?'미출력 발주가 없습니다':'검색 결과 없음')+'</div>';return;}
   el.innerHTML=list.map(function(o){var printed=o.qr_printed;
     return '<div onclick="selectOrderForFile(\''+o.id+'\')" style="padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:10px" onmouseover="this.style.background=\'var(--blue-lt)\'" onmouseout="this.style.background=\'\'">'
-      +'<div style="flex:1"><div style="display:flex;align-items:center;gap:8px;margin-bottom:3px"><span style="font-family:var(--mono);font-weight:700;font-size:12px;color:var(--tx)">'+o.dwg_no+'</span>'+(o.po?'<span style="font-size:10px;font-family:var(--mono);color:var(--blue)">'+o.po+'</span>':'')+(printed?'<span style="font-size:9px;background:rgba(13,171,106,.15);color:var(--green);padding:1px 6px;border-radius:3px;border:1px solid rgba(13,171,106,.2)">✅ 출력완료</span>':'')+'</div>'
-      +'<div style="font-size:11px;color:var(--tx2)">'+[o.customer,o.project,o.unit?'호기 '+o.unit:'',o.qty?o.qty+'개':''].filter(Boolean).join(' · ')+'</div></div><span style="font-size:11px;color:var(--blue);font-weight:600">선택 →</span></div>';
+      +'<div style="flex:1"><div style="display:flex;align-items:center;gap:8px;margin-bottom:3px"><span style="font-family:var(--mono);font-weight:700;font-size:12px;color:var(--tx)">'+hEsc(o.dwg_no)+'</span>'+(o.po?'<span style="font-size:10px;font-family:var(--mono);color:var(--blue)">'+hEsc(o.po)+'</span>':'')+(printed?'<span style="font-size:9px;background:rgba(13,171,106,.15);color:var(--green);padding:1px 6px;border-radius:3px;border:1px solid rgba(13,171,106,.2)">✅ 출력완료</span>':'')+'</div>'
+      +'<div style="font-size:11px;color:var(--tx2)">'+hEsc([o.customer,o.project,o.unit?'호기 '+o.unit:'',o.qty?o.qty+'개':''].filter(Boolean).join(' · '))+'</div></div><span style="font-size:11px;color:var(--blue);font-weight:600">선택 →</span></div>';
   }).join('');
 }
 function selectOrderForFile(orderId){
@@ -11376,8 +11747,8 @@ function selectOrderForFile(orderId){
 }
 async function markOrderQRPrinted(orderId){
   if(!orderId)return;var o=HS.orders.find(function(x){return x.id===orderId;});if(!o)return;
-  o.qr_printed=true;o.qr_printed_at=new Date().toISOString();hsSaveOrders([o]);
-  /* 바로 위 hsSaveOrders([o]) 가 서버에 보낸다. 예전에는 여기서 한 번 더 보내며 없는 함수(.catch)를 불러 오류가 났다. */
+  o.qr_printed=true;o.qr_printed_at=new Date().toISOString();hsPatchOrders([o],['qr_printed','qr_printed_at']);
+  /* 바로 위 hsPatchOrders 가 서버에 보낸다. 예전에는 여기서 한 번 더 보내며 없는 함수(.catch)를 불러 오류가 났다. */
 }
 function removeStampEntry(btnOrId){
   var idx=-1;
@@ -11475,6 +11846,21 @@ function findExistingOrder(n, dwg, matchBy, ref){
   return HS.orders.find(function(o){ return orderMatch(o, ref||n); })||null;
 }
 
+// 기록의 짝(라인·프로젝트)만 옮긴다 — 다른 폰이 그사이 끝낸 시각·작업자를 덮지 않게 그 칸만 보낸다
+async function hsMoveLogs(list){
+  DELTA.touch(list.map(function(l){return l.id;}));
+  hsDataChanged(); safeCache('hs_logs',HS.logs);
+  var sb=getSB(), g={}, fail=[];
+  list.forEach(function(l){ var r=hsLogRow(l), p={ord_ln:r.ord_ln,del_ln:r.del_ln,project:r.project}, k=JSON.stringify(p); (g[k]=g[k]||{p:p,l:[]}).l.push(l); });
+  for(var k in g){
+    for(var i=0;i<g[k].l.length;i+=200){
+      var ch=g[k].l.slice(i,i+200);
+      if(!sb){ fail=fail.concat(ch); continue; }
+      try{ var r=await sb.from('harness_logs').update(g[k].p).in('id',ch.map(function(l){ return l.id; })); if(r&&r.error)fail=fail.concat(ch); }catch(e){ fail=fail.concat(ch); }
+    }
+  }
+  if(fail.length)outboxPut('logs',fail);
+}
 function hsRegisterOrders(list, opt){
   opt=opt||{};
   // matchBy:'poline' — 도번+PO+오더라인+납품라인 만으로 같은 건인지 본다.
@@ -11484,7 +11870,7 @@ function hsRegisterOrders(list, opt){
   // matchBy:'projunit' — PO 가 없는 붙여넣기 등록(EDWARDS)용.
   //   도번+프로젝트+호기 로 같은 건인지 본다.
   var byPU=(opt.matchBy==='projunit');
-  var added=0, skipped=0, touched=[], out=[], filled=0, newList=[], dupList=[];
+  var added=0, skipped=0, touched=[], changed=[], moved=[], out=[], filled=0, newList=[], dupList=[];
   // 글자가 깨진 줄은 등록하지 않는다 (CP949 CSV 등). 한 번 들어가면 QR·공정 기록까지 깨진 값으로 묶인다.
   var _broken=(list||[]).filter(hasBrokenText);
   if(_broken.length){
@@ -11496,6 +11882,8 @@ function hsRegisterOrders(list, opt){
         +(_broken.length>5?'\n… 외 '+(_broken.length-5)+'건':''));
     },50);
   }
+  var _kOf=function(o){ return [o.dwg_no,o.po,o.ord_ln,o.del_ln,o.project,o.unit].map(function(v){ return v||''; }).join('\u0001'); };
+  var _dupN={}; HS.orders.forEach(function(o){ var k=_kOf(o); _dupN[k]=(_dupN[k]||0)+1; });
   // 한꺼번에 만들 때 id 가 겹치지 않게 (hsGenId 는 같은 ms 안에서 겹칠 수 있다)
   var used={};
   HS.orders.forEach(function(o){ used[o.id]=1; });
@@ -11515,7 +11903,12 @@ function hsRegisterOrders(list, opt){
     }
     if(ex){
       // 이미 있는 건은 덮어쓰지 않는다. 비어 있던 값만 채운다.
-      var chg=false;
+      var chg=false, _was=hsOrderRow(ex);
+      // 라인·프로젝트가 새로 채워지면 그 건에 찍힌 기록의 짝이 끊긴다 → 기록도 같이 옮긴다 (v7.30)
+      //   똑같은 수주가 또 있으면 누구 기록인지 알 수 없으므로 그대로 둔다.
+      var _mv=((n.ord_ln&&!ex.ord_ln)||(n.del_ln&&!ex.del_ln)||(byLine&&n.project&&!ex.project))
+        &&_dupN[_kOf(ex)]===1
+        ? logsFor(ex.dwg_no).filter(function(l){ return (l.po||l.ord_ln||l.del_ln||l.project||l.unit)&&logMatch(l,ex); }) : [];
       if(n.due&&!ex.due){ ex.due=n.due; chg=true; }
       // 옛 코드가 9-Apr-26 같은 날짜를 2009-04-26 으로 잘못 저장한 건이 있다.
       //   말이 안 되는 연도(2020 미만·2100 초과)는 올린 값으로 바로잡는다.
@@ -11542,7 +11935,11 @@ function hsRegisterOrders(list, opt){
           ex.customer=canonCustomer(ex.customer); chg=true;   // 표기만 다른 같은 고객사
         }
       }
-      if(chg)touched.push(ex);
+      if(chg){
+        var _now=hsOrderRow(ex);
+        changed.push({o:ex,f:Object.keys(_now).filter(function(k){ return _now[k]!==_was[k]; })});
+        _mv.forEach(function(l){ l.ord_ln=ex.ord_ln||''; l.del_ln=ex.del_ln||''; l.project=ex.project||''; moved.push(l); });
+      }
       skipped++; out.push(ex); dupList.push({o:ex, row:n});
     }else{
       var o={id:uniqId(), dwg_no:dwg, rev:String(n.rev||'').trim(),
@@ -11568,6 +11965,10 @@ function hsRegisterOrders(list, opt){
     return {added:added, skipped:skipped, filled:0, orders:out, newOrders:newList, dupOrders:dupList, dry:true};
   }
   if(touched.length)hsSaveOrders(touched);
+  // 있던 건은 채운 칸만 보낸다
+  var _byF={}; changed.forEach(function(c){ if(c.f.length){ var k=c.f.join(','); (_byF[k]=_byF[k]||{f:c.f,l:[]}).l.push(c.o); } });
+  Object.keys(_byF).forEach(function(k){ hsPatchOrders(_byF[k].l,_byF[k].f); });
+  if(moved.length)hsMoveLogs(moved);
   return {added:added, skipped:skipped, filled:filled, orders:out,
           newOrders:newList, dupOrders:dupList};
 }
@@ -11726,17 +12127,35 @@ var AUTH={
     location.reload();
   },
   loadProfile:async function(){
+    // 조회가 실패한 것과 승인 전인 것을 가른다 (v7.30). 예전에는 인터넷이 한 번 끊겨도 「승인 대기」 가 떴다.
+    this.profileErr='';
     var sb=getSB();if(!sb||!this.user)return;
-    try{
-      var r=await sb.from('profiles').select('*').eq('id',this.user.id).single();
-      this.profile=r.data||null;
-      this.role=(r.data&&r.data.role)||'pending';
-    }catch(e){this.role='pending';}
+    for(var i=0;i<3;i++){
+      try{
+        var r=await sb.from('profiles').select('*').eq('id',this.user.id).single();
+        if(r&&r.data){ this.profile=r.data; this.role=r.data.role||'pending'; this.profileErr=''; return; }
+        if(!r||!r.error||r.error.code==='PGRST116'){ this.profile=null; this.role='pending'; this.profileErr=''; return; }   // 정말 없는 계정
+        this.profileErr=r.error.message||'오류';
+      }catch(e){ this.profileErr=(e&&e.message)||'오류'; }
+      if(i<2)await new Promise(function(res){ setTimeout(res,700); });
+    }
+    this.profile=null; this.role='pending';
+  },
+  showProfileErr:function(){
+    var ov=document.getElementById('auth-ovl');if(ov)ov.style.display='flex';
+    this.msg('서버에서 권한을 확인하지 못했습니다. 인터넷을 확인하고 다시 시도하세요.',true);
+    var e=document.getElementById('au-msg'); if(!e)return;
+    var b=document.createElement('button'); b.id='au-retry'; b.textContent='↻ 다시 시도';
+    b.style.cssText='display:block;margin:10px auto 0;padding:10px 20px;border:none;border-radius:8px;background:var(--purple);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--sans)';
+    b.onclick=async function(){ b.disabled=true; b.textContent='확인 중…'; await AUTH.loadProfile(); AUTH.enter(); };
+    e.appendChild(b);
   },
   isAdmin:function(){return this.role==='admin'||this.role==='super_admin';},
   isSuper:function(){return this.role==='super_admin';},
   // 로그인/가입 성공 후 진입 분기
   enter:function(){
+    if(this.profileErr){ this.showProfileErr(); return; }
+    this.msg('');
     if(this.role==='pending'){ this.showPending(); return; }
     this.showApp();
   },
@@ -11768,7 +12187,7 @@ var AUTH={
     show('nav-users',admin); // 관리자도 사용자 관리(승인) 접근
     show('nav-workorder',admin);   // 소제목 (누를 수 없음)
     show('nav-issuegrp',admin);
-    ['axcelis','edwards'].forEach(function(k){ show('nav-wo-'+k,admin); });
+    ['axcelis','edwards','semes','dwgonly'].forEach(function(k){ show('nav-wo-'+k,admin); });
     // nav-dwgqr 은 위에서 SHOW_DWGQR 로 정한다
     var stepBtn=document.querySelector('[onclick="openStepSettings()"]');if(stepBtn)stepBtn.style.display=admin?'':'none';
     var box=document.getElementById('au-userbox');
@@ -11885,7 +12304,7 @@ var Users={
     if(pendings.length){
       var pr=pendings.map(function(u){
         return '<tr style="border-bottom:1px solid var(--border);background:rgba(217,119,6,.04)">'
-          +'<td style="padding:9px 12px;font-weight:600;font-size:13px">'+(u.username||'(이름없음)')+'</td>'
+          +'<td style="padding:9px 12px;font-weight:600;font-size:13px">'+hEsc(u.username||'(이름없음)')+'</td>'
           +'<td style="padding:9px 12px">'+Users.roleBadge('pending')+'</td>'
           +'<td style="padding:9px 12px;text-align:right;white-space:nowrap">'
             +'<button onclick="Users.setRole(\''+u.id+'\',\'worker\')" style="font-size:11px;font-weight:700;padding:5px 12px;border:none;border-radius:6px;background:#10b981;color:#fff;cursor:pointer;margin-right:5px">✅ 작업자 승인</button>'
@@ -11914,7 +12333,7 @@ var Users={
         action='<select onchange="Users.setRole(\''+u.id+'\',this.value)" style="font-size:12px;padding:5px 8px;border:1.5px solid var(--border);border-radius:6px;background:var(--white);color:var(--tx);cursor:pointer;font-family:var(--sans)">'+opts+'</select>';
       }
       return '<tr style="border-bottom:1px solid var(--border)">'
-        +'<td style="padding:9px 12px;font-weight:600;font-size:13px">'+(u.username||'(이름없음)')+(isMe?' <span style="font-size:9px;color:var(--blue)">(나)</span>':'')+'</td>'
+        +'<td style="padding:9px 12px;font-weight:600;font-size:13px">'+hEsc(u.username||'(이름없음)')+(isMe?' <span style="font-size:9px;color:var(--blue)">(나)</span>':'')+'</td>'
         +'<td style="padding:9px 12px">'+Users.roleBadge(u.role)+'</td>'
         +'<td style="padding:9px 12px;font-family:var(--mono);font-size:11px;color:var(--tx3)">'+cstr+'</td>'
         +'<td style="padding:9px 12px;text-align:right">'+action+'</td></tr>';
