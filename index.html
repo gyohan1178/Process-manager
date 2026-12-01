@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>하네스 공정관리 v7.32</title>
+<title>하네스 공정관리 v7.33</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
@@ -701,6 +701,58 @@ body:not(.role-worker) .worker-only{display:none!important}
 .pqr-print-card{text-align:center;border:1px solid var(--border);border-radius:8px;padding:18px 14px}
 .pqr-print-name{font-size:16px;font-weight:700;margin-top:9px}
 .pqr-print-code{font-size:11px;color:var(--tx3);font-family:monospace}
+/* ── v7.33 포털 대조 ── */
+#sp-portal{align-items:center;gap:8px;margin-top:8px;padding:5px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r);font-size:12.5px;color:#7c4a03}
+#sp-portal button{border:1px solid #fcd34d;background:#fff;border-radius:7px;padding:4px 11px;font:700 12px var(--sans);color:var(--amber);cursor:pointer;white-space:nowrap}
+#sp-portal .x{border:none;background:transparent;padding:4px 6px}
+.pt-tag{margin-top:2px;font-size:11px;font-weight:700;color:var(--purple);font-family:var(--sans)}.pt-tag.e{color:var(--red)}
+.pt-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}.pt-acts{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
+.pt-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.pt-kpi{text-align:left;border:1.5px solid var(--border);background:#fff;border-radius:var(--r2);padding:8px 12px;cursor:pointer;min-width:0;font-family:var(--sans)}
+.pt-kpi span{display:block;font-size:12px;font-weight:700;color:var(--tx2)}.pt-kpi b{font-size:23px;font-weight:800;line-height:1.25;font-family:var(--mono);color:var(--tx)}.pt-kpi em{display:block;font-style:normal;font-size:11.5px;color:var(--tx3)}
+.pt-kpi.t-a{background:var(--amber-lt);border-color:#fde68a}.pt-kpi.t-a b{color:var(--amber)}.pt-kpi.t-g{background:var(--green-lt);border-color:#a7f3d0}.pt-kpi.t-g b{color:var(--green)}
+.pt-kpi.t-r{background:#fef2f2;border-color:#fecaca}.pt-kpi.t-r b{color:var(--red)}.pt-kpi.t-b{background:var(--blue-lt);border-color:#bfdbfe}.pt-kpi.t-b b{color:var(--blue)}
+.pt-kpi.on{border-color:var(--purple);box-shadow:0 0 0 2px #ddd6fe}
+.pt-split{display:grid;grid-template-columns:minmax(0,1fr) 216px;gap:12px;align-items:start}
+.pt-card{background:#fff;border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+.pt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid var(--border)}
+#pt-q{height:34px;border:1.5px solid var(--border2);border-radius:var(--r);padding:0 10px;font:13px var(--sans);width:210px;color:var(--tx)}
+.pt-chip{height:30px;border:1px solid var(--border2);background:#fff;border-radius:20px;padding:0 11px;font:600 12px var(--sans);color:var(--tx2);cursor:pointer}.pt-chip.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.pt-cnt{margin-left:auto;font-size:12px;color:var(--tx2);font-weight:700}
+.pt-tw{overflow:auto;max-height:calc(100vh - 290px);min-height:200px}
+.pt-tbl{border-collapse:collapse;width:100%;table-layout:fixed}
+.pt-tbl th{position:sticky!important;top:0;background:var(--bg2);font-size:12px;font-weight:700;color:var(--tx2);text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);white-space:nowrap;z-index:3}
+.pt-tbl td{padding:0 10px;height:42px;border-bottom:1px solid var(--border);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-tbl input[type=checkbox]{width:16px;height:16px;accent-color:var(--purple)}
+.pt-tbl tr.pick{cursor:pointer}.pt-tbl tr.sel td{background:var(--purple-lt)}.pt-tbl tr.off td{background:var(--bg2)}
+.pt-tbl tr.pick td.ck input{pointer-events:none}
+.pt-tbl .r{text-align:right;font-family:var(--mono)}.pt-tbl .mono{font-family:var(--mono);font-weight:700}.pt-tbl .po{color:var(--blue);font-weight:700;font-family:var(--mono)}.pt-tbl .ln{font-size:11.5px;color:var(--tx3)}
+.pt-tbl .old{color:var(--tx3);font-family:var(--mono)}.pt-tbl .new{font-weight:800;font-family:var(--mono)}
+.pt-w{font-size:11.5px;color:var(--amber);white-space:normal;line-height:1.3}
+.pt-bd{display:inline-block;border-radius:20px;padding:1px 9px;font-size:11.5px;font-weight:700}.pt-bd.r{background:#fef2f2;color:var(--red)}.pt-bd.g{background:var(--green-lt);color:var(--green)}.pt-bd.n{background:#f1f5f9;color:var(--tx2)}
+.pt-sum{padding:14px}.pt-sum h3{margin:0 0 8px;font-size:14px}.pt-s1{border:1px solid var(--border);border-radius:9px;padding:6px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}.pt-s1 span{font-size:12px;color:var(--tx3)}.pt-s1 b{font-size:20px}
+.pt-sum .btn{width:100%;height:40px;margin-top:4px;justify-content:center;font-size:13px}.pt-note{font-size:12px;color:var(--tx3);margin:8px 0 0;line-height:1.55}
+.pt-empty{padding:44px 16px;text-align:center;color:var(--tx2);font-size:13px;line-height:1.8}.pt-empty .btn{margin-top:8px}
+@media (min-width:769px){.pt-tbl{min-width:862px}}
+@media (max-width:1150px){.pt-split{grid-template-columns:minmax(0,1fr) 180px}}
+@media (max-width:768px){
+  #sp-portal{display:none!important}
+  #pg-portal{padding:12px 12px 190px!important}
+  .pt-head{flex-wrap:wrap;margin-bottom:8px}.pt-head>div:first-child>div:not(:last-child){display:none}.pt-acts{margin-left:0;width:100%}.pt-acts .btn{flex:1;justify-content:center;height:42px}
+  .pt-kpis{display:flex;overflow-x:auto;margin:0 -12px 8px;padding:3px 12px}.pt-kpi{flex:0 0 136px}
+  .pt-split{display:block}.pt-tw{max-height:none;overflow:visible;min-height:0}
+  #pt-q{width:100%;height:44px;font-size:16px}.pt-chip{height:38px}
+  .pt-tbl,.pt-tbl tbody,.pt-tbl tr,.pt-tbl td{display:block;min-width:0;width:auto!important}.pt-tbl thead{display:none}
+  .pt-tbl tr{position:relative;padding:11px 14px 11px 50px;border-bottom:1px solid var(--border);min-height:60px}
+  .pt-tbl td{height:auto;border:0;padding:1px 0;white-space:normal;text-align:left!important;font-size:14px;background:none!important}
+  .pt-tbl tr.sel{background:var(--purple-lt)}.pt-tbl tr.off{background:var(--bg2)}
+  .pt-tbl td[data-l]::before{content:attr(data-l);color:var(--tx3);font-size:12px;margin-right:6px;font-family:var(--sans);font-weight:500}
+  .pt-tbl td.ck{position:absolute;left:14px;top:14px}.pt-tbl td.ck input{width:22px;height:22px}
+  .pt-sum:not(.info){position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:8px 14px 10px;z-index:30}
+  .pt-sum:not(.info) h3,.pt-sum:not(.info) .pt-note,.pt-s1.xm{display:none}.pt-s1{border:0;padding:0 2px;margin:0}.pt-sum .btn{height:48px;font-size:15px}
+  .pt-sum.info{margin-top:10px}
+  body:has(#pg-portal:not(.hidden)) #undo-snack,body:has(#pg-portal:not(.hidden)) .toast{bottom:190px!important}
+}
 /* ── v7.32 화면 다듬기 ── */
 .log-table th{font-size:11.5px;color:var(--tx2);letter-spacing:0;text-transform:none;padding:9px 10px}
 #stk-table th:nth-child(1){width:19%}#stk-table th:nth-child(2){width:27%}
@@ -820,7 +872,7 @@ body.has-warn .app{height:calc(100vh - var(--warn-h))}
 <div id="manual-ovl" class="po-ovl hidden">
   <div class="po-box" style="max-width:640px;max-height:90vh;overflow-y:auto">
     <div class="po-hd" style="position:sticky;top:0;z-index:1">
-      <div class="po-hd-title">📖 사용자 매뉴얼 <span style="font-size:11px;opacity:.6">v7.32</span></div>
+      <div class="po-hd-title">📖 사용자 매뉴얼 <span style="font-size:11px;opacity:.6">v7.33</span></div>
       <button class="po-hd-x" onclick="document.getElementById('manual-ovl').classList.add('hidden')">×</button>
     </div>
     <div id="manual-body" style="padding:0 18px 18px"></div>
@@ -914,6 +966,7 @@ body.has-warn .app{height:calc(100vh - var(--warn-h))}
     <div class="sb-nav">
       <button class="sn-item on" id="nav-status" onclick="setPage('status');setSpTab('board')"><span class="sn-ic">📊</span> 공정현황</button>
       <button class="sn-item sn-sub" id="nav-log" onclick="setPage('status');setSpTab('log')"><span class="sn-ic">📋</span> 공정 이력관리</button>
+      <button class="sn-item sn-sub" id="nav-portal" onclick="setPage('portal')"><span class="sn-ic">🔗</span> 포털 대조 <span id="nav-portal-badge" title="포털과 납기가 다른 건" style="display:none;font-size:11px;background:var(--amber-lt);color:var(--amber);padding:1px 6px;border-radius:9px;margin-left:auto;font-weight:800"></span></button>
       <button class="sn-item" id="nav-issue" onclick="setPage('issue')"><span class="sn-ic">⚠️</span> 공정 이슈 <span id="nav-issue-badge" style="display:none;font-size:11px;background:#dc2626;color:#fff;padding:1px 6px;border-radius:9px;margin-left:auto;font-weight:800"></span></button>
       <button class="sn-item" id="nav-stock" onclick="setPage('stock')"><span class="sn-ic">📦</span> 재고 현황 <span style="font-size:11px;background:var(--green-lt);color:var(--green);padding:1px 5px;border-radius:8px;margin-left:auto;font-weight:700">NEW</span></button>
 
@@ -940,7 +993,7 @@ body.has-warn .app{height:calc(100vh - var(--warn-h))}
     </div>
       <div class="sb-ver">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-        <div class="sb-ver-num" onclick="showVersionModal()" title="버전 이력">v7.32 <span style="opacity:.5;font-size:11px">이력</span></div>
+        <div class="sb-ver-num" onclick="showVersionModal()" title="버전 이력">v7.33 <span style="opacity:.5;font-size:11px">이력</span></div>
         <div id="sb-conn-badge" title="DB 연결상태" style="font-size:11px;font-family:var(--mono);padding:2px 8px;border-radius:10px;background:rgba(37,99,235,.08);color:rgba(37,99,235,.6)">⟳ 연결중</div>
       </div>
       <div id="au-userbox" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--tx3);display:none;align-items:center;justify-content:space-between;gap:6px">
@@ -964,6 +1017,7 @@ body.has-warn .app{height:calc(100vh - var(--warn-h))}
           등록된 모든 건이 어느 공정까지 왔는지 봅니다. 색이 찬 배지가 끝난 공정입니다.
         </div>
         <div id="sp-kpi" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px;width:100%"></div>
+        <div id="sp-portal" class="sp-board-only" style="display:none"></div>
       </div>
       <div class="sp-bar"><div class="sp-bar-in">
         <div style="position:relative;display:flex;align-items:center">
@@ -1828,6 +1882,17 @@ body.has-warn .app{height:calc(100vh - var(--warn-h))}
   </div>
 </div>
 
+<div id="pg-portal" class="page hidden" style="padding:20px;overflow-y:auto">
+  <div class="pt-head">
+    <div style="min-width:0">
+      <div class="pg-crumb" style="font-size:11px;color:var(--tx3)">하네스 공정관리</div>
+      <div style="font-size:20px;font-weight:800;color:var(--tx)">🔗 포털 대조</div>
+      <div style="font-size:12px;color:var(--tx3);margin-top:3px;line-height:1.6">JS 포털 수주와 비교해 다른 것만 보여 줍니다. 도번 + PO + 라인 + Del 라인으로 맞춥니다. (Axcelis) <span id="pt-at"></span></div>
+    </div>
+    <div class="pt-acts"><button class="btn btn-outline" onclick="PT.xlsx()">📗 엑셀</button><button class="btn btn-outline" onclick="PT.reload(this)">↻ 다시 대조</button></div>
+  </div>
+  <div id="pt-body"></div>
+</div>
 <div id="pg-issue" class="page hidden" style="padding:20px;overflow-y:auto">
   <div style="margin-bottom:14px">
     <div class="pg-crumb" style="font-size:11px;color:var(--tx3)">하네스 공정관리</div>
@@ -2835,14 +2900,14 @@ async function _patchSend(items,before){
   items.forEach(function(x){ if(notYet[x.id])return; var k=JSON.stringify(x.patch); (groups[k]=groups[k]||[]).push(x); });
   var jobs=[];
   Object.keys(groups).forEach(function(k){ for(var i=0;i<groups[k].length;i+=200)jobs.push(groups[k].slice(i,i+200)); });
-  var missing=0;
+  var missing=0, refused=0;
   for(var j=0;j<jobs.length;j+=8){
     await Promise.all(jobs.slice(j,j+8).map(async function(ch){
       try{
         var r=await sb.from('harness_orders').update(ch[0].patch,{count:'exact'}).in('id',ch.map(function(x){ return x.id; }));
         if(r&&r.error){
           console.warn('orders patch err',r.error);
-          if(permErr(r.error)){ outboxDropPatch(ch); saveFail('수정',r.error); } else patchWarn();
+          if(permErr(r.error)){ outboxDropPatch(ch); refused+=ch.length; saveFail('수정',r.error); } else patchWarn();
           return;
         }
         if(r&&typeof r.count==='number'&&r.count<ch.length){
@@ -2855,6 +2920,7 @@ async function _patchSend(items,before){
     }));
   }
   if(missing)toast('⚠ '+missing+'건은 서버에 없어 저장되지 않았습니다 (지워진 건일 수 있습니다). 새로고침해서 확인하세요','err');
+  return missing+refused;   // 서버가 받지 않은 건수 (대기열에 남은 것은 세지 않는다)
 }
 function hsSaveOrders(only){
   var p=_hsSaveOrders(only);
@@ -4357,6 +4423,14 @@ MAN.PAGES.status=function(){
         '「납품 완료·발송 완료」 이고 받은 수량이 주문 이상인 건이 완료 후보로 나옵니다.',
         '확인하고 <b>[완료 처리]</b>. 잘못했으면 바로 <b>[되돌리기]</b>.'
       ])+MAN.tip('엑셀에 필터가 걸려 있어도 숨은 줄까지 모두 읽습니다. 받은 수량이 모자란 건·발주 취소 라인은 따로 보여 주고 기본으로 빼 둡니다.','info')})
+  + MAN.card({ic:'🔗',t:'포털 대조 (AXCELIS)',d:'JS 포털 수주와 다른 것만 모아 봅니다. 왼쪽 메뉴 공정현황 아래에 있습니다.',
+      body:MAN.bul([
+        '<b>납기 다름</b> — 체크하고 [납기 반영] 하면 하네스 납기가 포털 날짜로 바뀝니다. 당겨진 건이 맨 위에 나옵니다.',
+        '<b>포털 납품 끝남</b> — [완료 처리]. 엑셀 없이 하는 「납품 반영」입니다.',
+        '<b>포털 취소</b> — 지우지 않고 「작업중단 · 포털 취소」로 표시합니다.',
+        '<b>포털에만 있음</b> — 하네스에 등록 안 된 라인입니다. 엑셀로 받아 [도면 출도]에서 등록합니다.',
+        '<b>직접 확인</b> — 라인 번호가 없거나 수량이 달라 자동으로 못 맞춘 건입니다.'
+      ])+MAN.tip('포털은 <b>읽기만</b> 합니다. 누르기 직전에 한 번 더 읽어 그새 바뀐 건은 빼고, 바로 뒤 <b>[되돌리기]</b> 가 6초 동안 뜹니다. 포털은 공정현황 · 포털 대조를 열 때(한 시간 안에 다시 열면 건너뜀), [다시 대조]를 누를 때, 반영 직전에만 읽습니다. 「포털 취소」로 건 작업중단은 공정을 찍어도 저절로 풀리지 않고 [해제] 로만 풀립니다.','info')})
   + MAN.card({ic:'📋',t:'공정 이력관리',d:'왼쪽 메뉴 공정현황 아래에 있습니다. 찍힌 기록을 한 줄씩 봅니다.',
       body:MAN.bul([
         'PO 옆 <b>Order / Del Line</b> 으로 같은 도면이 라인별로 여러 건일 때 어느 건의 기록인지 구분합니다.',
@@ -4409,7 +4483,7 @@ MAN.PAGES.scan=function(){
         '공정을 고릅니다.',
         '아래 <b>[⛔ 작업중단 / 불가]</b> 를 누르고 사유 단추(자재 부족 · 도면 오류 · 설비 고장 …)를 고릅니다. 직접 적어도 됩니다.',
         'QR 을 찍습니다.',
-        '사무실 화면에 빨간 표시가 뜹니다. 문제가 풀려 그 공정을 완료로 찍으면 <b>자동으로 풀립니다</b>.'
+        '사무실 화면에 빨간 표시가 뜹니다. 문제가 풀려 그 공정을 완료로 찍으면 <b>자동으로 풀립니다</b>. (포털 대조에서 건 「포털 취소」 는 [해제] 로만 풀립니다)'
       ])})
   + MAN.card({ic:'⏱️',t:'시간기록 모드',d:'공정 선택 오른쪽 위 체크. 작업 시간을 재야 할 때만 켭니다.',
       body:MAN.bul([
@@ -4752,7 +4826,7 @@ function almIssues(){
         }
       }
     }
-    if(o.alarm)kinds.push({kind:'stopped', days:0, msg:o.alarm_reason||'작업중단'});
+    if(o.alarm&&!(PT.isCan(o)&&isOrderDone(o)))kinds.push({kind:'stopped', days:0, msg:o.alarm_reason||'작업중단'});
     if(o.field_reg)kinds.push({kind:'field', days:0,
       msg:'현장에서 등록됨'+(o.field_reg_by?' ('+o.field_reg_by+')':'')});
 
@@ -5254,6 +5328,7 @@ async function _hsLoadInner(){
     await loadSettings(sb);
     setBadge('ok');
     startAutoRefresh();
+    try{ PT.synced(); }catch(e){}
     renderStatus();
     var _pgs=document.getElementById('pg-status');
     if(_spTab==='log'&&_pgs&&!_pgs.classList.contains('hidden')&&(DELTA.on||document.querySelector('#sp-log .skel-wrap')))renderLogMgmt();
@@ -5297,6 +5372,7 @@ var MOB={
     {k:'status', ic:'\ud83d\udcca', t:'\uacf5\uc815\ud604\ud669', act:"setPage('status');setSpTab('board')"},
     {k:'log',    ic:'\ud83d\udccb', t:'\uacf5\uc815 \uc774\ub825\uad00\ub9ac', act:"setPage('status');setSpTab('log')"},
     {k:'issue',  ic:'\u26a0\ufe0f', t:'\uacf5\uc815 \uc774\uc288', act:"setPage('issue')", badge:'issue'},
+    {k:'portal', ic:'🔗', t:'포털 대조', act:"setPage('portal')"},
     {k:'stock',  ic:'\ud83d\udce6', t:'\uc7ac\uace0 \ud604\ud669', act:"setPage('stock')"},
     {g:'QR \uad00\ub9ac'},
     {k:'scan',     ic:'\ud83d\udcf7', t:'QR \uc2a4\uce94', act:"setPage('scan')"},
@@ -5366,16 +5442,17 @@ var MOB={
 
 function setPage(p){
   // ★ 역할 기반 접근 차단: 작업자는 현황/스캔만
-  if(typeof AUTH!=='undefined'&&AUTH.user&&!AUTH.isAdmin()&&['analytics','stamp','stamp-single','qrhist','users','workorder','dwgqr','stock','issue','stepset'].indexOf(p)>=0){
+  if(typeof AUTH!=='undefined'&&AUTH.user&&!AUTH.isAdmin()&&['analytics','stamp','stamp-single','qrhist','users','workorder','dwgqr','stock','issue','stepset','portal'].indexOf(p)>=0){
     toast('접근 권한이 없습니다','warn');return;
   }
   if(p==='users'&&(typeof AUTH==='undefined'||!AUTH.isAdmin())){toast('관리자만 접근 가능합니다','warn');return;}
   if(p!=='stepset')restoreTypes();
-  ['status','analytics','stamp','stamp-single','scan','qrhist','users','workorder','dwgqr','stock','issue','manual','stepset'].forEach(function(id){
+  PT._g=null;   // 공정 설정을 바꾸고 나왔을 수 있다
+  ['status','analytics','stamp','stamp-single','scan','qrhist','users','workorder','dwgqr','stock','issue','portal','manual','stepset'].forEach(function(id){
     const pg=document.getElementById('pg-'+id);
     if(pg) pg.classList.toggle('hidden', id!==p);
   });
-  ['status','analytics','stamp','stamp-single','scan','qrhist','users','workorder','dwgqr','stock','issue','manual','stepset'].forEach(function(id){
+  ['status','analytics','stamp','stamp-single','scan','qrhist','users','workorder','dwgqr','stock','issue','portal','manual','stepset'].forEach(function(id){
     const nb=document.getElementById('nav-'+id);
     if(nb){ nb.classList.toggle('on', id===p); if(id===p)openNavGroupFor('nav-'+id); }
     const mn=document.getElementById('mn-'+id);
@@ -5391,7 +5468,7 @@ function setPage(p){
   });
   if(p!=='scan') stopCamera();
   if(typeof setMobTitle==='function')setMobTitle(p);
-  if(p==='status') refreshSpTab();
+  if(p==='status'){ refreshSpTab(); PT.auto(); }
   if(p==='analytics') Analytics.render();
   if(p==='stamp') renderOrderStampList();
   if((p==='workorder'||p==='dwgqr'||p==='stamp'||p==='stamp-single')&&typeof loadPdfLibs==='function')loadPdfLibs();
@@ -5399,6 +5476,7 @@ function setPage(p){
   if(p==='users') Users.render();
   if(p==='stock') STK.open();
   if(p==='issue') ALMUI.open();
+  if(p==='portal') PT.open();
   if(p==='manual') MAN.open();
   if(typeof MOB!=='undefined')MOB.close();
   if(p==='workorder'){
@@ -5430,7 +5508,7 @@ function logsFor(dwg){
 function invalidateLogIdx(){_logIdx=null;}
 // 자료가 바뀌면 도번별 로그 목록과 공정 이슈 계산을 버린다.
 //   건수만 보고 다시 만들면, 다른 폰이 공정을 「끝냄」 만 했을 때(건수 그대로) 옛 상태가 남는다.
-function hsDataChanged(){ _logIdx=null; try{ _almCache=null; }catch(e){} }
+function hsDataChanged(){ _logIdx=null; try{ _almCache=null; PT._g=null; }catch(e){} }
 // 로그-주문 매칭: 객체(ref)면 도번+PO+OL+DL 합치키, 문자열이면 도번만(레거시)
 function logMatch(l, ref){
   if(ref&&typeof ref==='object'){
@@ -6192,6 +6270,393 @@ var RCV={
   dismiss:function(){ RCV.last=null; renderBulkBar(); }
 };
 
+// ── 포털 대조 (v7.33) ──
+//   JS 포털(PM Portal)의 수주와 하네스의 진행중 Axcelis 수주를 도번+PO+라인+Del 라인으로 맞춰 다른 것만 보여 준다.
+//   포털 표(pm_order · pm_order_line)는 읽기만 한다. 고치는 것은 하네스 수주의 납기 · 완료 · 작업중단 칸뿐이고
+//   관리자가 고른 건만, 누르기 직전에 포털을 한 번 더 읽어 그새 바뀐 건은 빼고 저장한다.
+var PT={
+  CC:['AX','ETC'], CAN:'포털 취소', rows:null, at:0, tried:0, err:'', busy:null, tab:'due', flt:'all', q:'', sel:{}, hideBn:false, _g:null,
+  DEF:{
+    due:{n:'납기 다름',tone:'a',act:'납기 반영',note:'체크한 건만 하네스 납기를 포털 날짜로 바꿉니다. 포털은 바꾸지 않습니다.'},
+    dlv:{n:'포털 납품 끝남',tone:'g',act:'완료 처리',note:'엑셀 없이 하는 「납품 반영」입니다. 완료 표시만 바꾸고 공정 기록은 그대로 둡니다.'},
+    can:{n:'포털 취소',tone:'r',act:'작업중단 표시',note:'지우지 않습니다. 「작업중단」으로 표시해 현장에 알립니다. 공정을 찍어도 저절로 안 풀리고 [해제] 로만 풀립니다.'},
+    nw:{n:'포털에만 있음',tone:'b',act:'엑셀로 받기',note:'등록은 작업지시서 · 도면이 있어야 하므로 여기서 하지 않습니다. 목록을 받아 [도면 출도]에서 등록합니다.'},
+    chk:{n:'직접 확인',tone:'n',act:'',note:'자동으로 맞출 수 없어 보여 주기만 합니다. 공정현황에서 찾아 고쳐 주세요.'}
+  },
+  // 같은 값을 다르게 적은 것(빈칸 · 앞의 0 · 대소문자)을 같게 본다
+  key:function(dwg,po,ol,dl){
+    var t=function(v){ return String(v==null?'':v).trim(); };
+    var z=function(v){ return t(v).replace(/^0+/,''); };
+    return [t(dwg).replace(/\s/g,'').toUpperCase(),t(po).toUpperCase(),z(ol),z(dl)].join('|');
+  },
+  isAx:function(o){ return /^axcelis$/i.test(String(o.customer||'').trim()); },
+  isCan:function(o){ return !!o.alarm&&String(o.alarm_reason||'').indexOf(PT.CAN)===0; },
+  can:function(){ return typeof AUTH!=='undefined'&&AUTH.isAdmin(); },
+  onPC:function(){ return PT.can()&&!isMobile; },
+
+  // ── 읽기 ──
+  load:function(){
+    if(PT.busy)return PT.busy;
+    var timer;
+    var limit=new Promise(function(res){ timer=setTimeout(function(){ res({error:{message:'시간이 너무 오래 걸립니다'}}); },25000); });
+    PT.busy=Promise.race([PT._fetch(),limit]).catch(function(e){ return {error:e||{}}; }).then(function(r){
+      clearTimeout(timer); PT.busy=null; PT.tried=Date.now();
+      if(r.error){ console.warn('포털 대조 읽기 실패',r.error); PT.err=r.error.message||'알 수 없는 오류'; return false; }
+      if(!r.data.length){ PT.err='읽을 수 있는 포털 수주가 없습니다 (권한을 확인하세요)'; return false; }   // 권한이 없으면 오류 없이 0건이 온다
+      PT.err=''; PT.rows=r.data; PT.at=Date.now(); PT._g=null;
+      return true;
+    });
+    return PT.busy;
+  },
+  _fetch:async function(){
+    var sb=getSB(); if(!sb)return {error:{message:'서버에 연결되지 않았습니다'}};
+    var out=[], N=200, seen={};
+    for(var pg=0;pg<50;pg++){
+      var r=await sb.from('pm_order').select('id,po_no,customer_code,cancelled,pm_order_line(line_no,del_line,raw_pn,raw_desc,rev,qty,due_date,delivered_qty,cancelled,division)')
+        .in('customer_code',PT.CC).order('id',{ascending:true}).range(pg*N,pg*N+N-1);
+      if(!r||r.error)return {error:(r&&r.error)||{message:'응답 없음'}};
+      (r.data||[]).forEach(function(h){
+        if(seen[h.id])return; seen[h.id]=1;                  // 읽는 사이 새 수주가 끼어 쪽이 밀려도 두 번 세지 않는다
+        (h.pm_order_line||[]).forEach(function(l){
+          out.push({k:PT.key(l.raw_pn,h.po_no,l.line_no,l.del_line),cc:h.customer_code,dwg:String(l.raw_pn||'').trim(),po:String(h.po_no||'').trim(),
+            ol:l.line_no==null?'':String(l.line_no),dl:l.del_line==null?'':String(l.del_line),name:l.raw_desc||'',rev:l.rev||'',
+            qty:Number(l.qty)||0,got:Number(l.delivered_qty)||0,due:String(l.due_date||'').slice(0,10),can:!!(l.cancelled||h.cancelled),div:l.division||''});
+        });
+      });
+      if((r.data||[]).length<N)return {data:out};
+    }
+    return {error:{message:'포털 수주가 너무 많습니다'}};   // 일부만 맞추면 틀린 목록이 되므로 멈춘다
+  },
+  // 공정현황을 열 때 한 번 (한 시간 안에 다시 열면 안 읽는다 · 실패했으면 10분). 저절로 반복하지 않는다.
+  auto:function(){
+    if(!PT.onPC()||!HS.orders.length||!PT._synced||PT.busy||_spTab!=='board'||(PT.tried&&Date.now()-PT.tried<(PT.err?600000:3600000)))return;
+    PT.load().then(function(ok){
+      if(!ok)return;
+      var pg=document.querySelector('.page:not(.hidden)'), ae=document.activeElement;
+      if(pg&&pg.id==='pg-status'&&_spTab==='board'&&!_selOrders.size&&!ASK._res&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))renderStatus();
+      else PT.banner();
+    });
+  },
+
+  // ── 맞추기 ──
+  groups:function(){
+    if(PT._g&&PT._gt===H_STEP_TYPES)return PT._g;            // 공정 구분이 바뀌면 완료 판정도 바뀐다
+    var G={due:[],dlv:[],can:[],nw:[],chk:[],tag:{}};
+    if(!PT.rows||!PT._synced)return G;
+    var by={}, mine={}, loose={};
+    PT.rows.forEach(function(l){ (by[l.k]=by[l.k]||[]).push(l); });
+    HS.orders.forEach(function(o){
+      if(!PT.isAx(o))return;
+      var k=PT.key(o.dwg_no,o.po,o.ord_ln,o.del_ln); (mine[k]=mine[k]||[]).push(o);
+      if(!o.ord_ln&&!isOrderDone(o))loose[PT.key(o.dwg_no,o.po,'','')]=1;
+    });
+    Object.keys(mine).forEach(function(k){
+      var ls=k.split('|')[1]?(by[k]||[]):[];                 // PO 가 빈 것끼리는 맞추지 않는다
+      mine[k].forEach(function(o){
+        if(isOrderDone(o))return;
+        var it={id:o.id,o:o,w:'',no:false};
+        if(!ls.length){ it.w=!o.ord_ln?'라인 번호가 없어 못 맞춤':!o.po?'PO 가 없어 못 맞춤':'포털에 같은 라인이 없음'; G.chk.push(it); return; }
+        if(ls.length>1){ it.w='포털에 같은 라인이 '+ls.length+'개'; G.chk.push(it); return; }
+        var l=ls[0], q=parseInt(o.qty,10)||1, cur=normDueToISO(o.due)||'';
+        it.l=l; it.cur=cur;
+        if(mine[k].length>1){ it.w='하네스에 같은 라인이 '+mine[k].length+'건'; it.no=true; }
+        if(l.qty!==q){
+          it.no=true; it.w='수량이 다름 — 하네스 '+q+' ↔ 포털 '+l.qty;
+          G.chk.push({id:o.id,o:o,l:l,cur:cur,w:it.w});
+        }
+        if(l.can){
+          it.no=!!o.alarm; if(o.alarm)it.w='이미 작업중단이 걸려 있음';   // 취소 표시는 수량이 달라도 할 수 있다
+          G.can.push(it); return;
+        }
+        if(PT.isCan(o))G.chk.push({id:o.id+'#c',o:o,l:l,cur:cur,w:'포털 취소가 풀렸습니다 — 작업중단 해제 확인'});
+        if(l.qty>0&&l.got>=l.qty){
+          if(o.rework){ it.no=true; it.w='재작업 중'; }
+          G.dlv.push(it); return;
+        }
+        if(/^\d{4}-\d{2}-\d{2}$/.test(l.due)&&l.due!==cur){
+          if(!it.w&&l.got>0)it.w='일부 납품 '+l.got+' / '+l.qty;
+          G.due.push(it); G.tag[o.id]=it;
+        }
+      });
+    });
+    var nth={};
+    PT.rows.forEach(function(l){
+      if(l.cc!=='AX'||l.div!=='하네스'||l.can||!(l.qty>0)||l.got>=l.qty||mine[l.k])return;
+      nth[l.k]=(nth[l.k]||0)+1;
+      G.nw.push({id:l.k+'#'+nth[l.k],l:l,w:by[l.k].length>1?'포털에 같은 라인이 '+by[l.k].length+'개':loose[PT.key(l.dwg,l.po,'','')]?'하네스에 라인 번호 없는 같은 도번 · PO 가 있음':'',no:false});
+    });
+    var s=function(a,b){ return a<b?-1:a>b?1:0; };
+    // 당겨진 것이 맨 위 → 포털 납기 빠른 순
+    G.due.sort(function(a,b){ return (PT.early(b)-PT.early(a))||s(a.l.due,b.l.due)||s(a.o.dwg_no,b.o.dwg_no); });
+    [G.dlv,G.can,G.chk].forEach(function(x){ x.sort(function(a,b){ return s(normDueToISO(a.o.due)||'9999',normDueToISO(b.o.due)||'9999')||s(a.o.dwg_no,b.o.dwg_no); }); });
+    G.nw.sort(function(a,b){ return s(a.l.due||'9999',b.l.due||'9999')||s(a.l.dwg,b.l.dwg); });
+    PT._gt=H_STEP_TYPES; PT._g=G; return G;
+  },
+  early:function(x){ return (x.cur&&x.l.due<x.cur)?1:0; },
+  days:function(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000); },
+  text:function(x){ return (x.o?[x.o.dwg_no,x.o.po]:[x.l.dwg,x.l.po]).join(' ').toLowerCase(); },
+  list:function(){
+    var q=PT.q.trim().toLowerCase();
+    return PT.groups()[PT.tab].filter(function(x){
+      if(q&&PT.text(x).indexOf(q)<0)return false;
+      if(PT.tab==='due'&&PT.flt!=='all'&&(PT.flt==='early')!==!!PT.early(x))return false;
+      return true;
+    });
+  },
+  // 걸러져 안 보이는 건은 고른 것으로 치지 않는다
+  //   체크할 때 화면에 보인 값(_sig)을 기억한다. 그 뒤 값이 바뀐 건은 저절로 풀린다
+  picked:function(){ return PT.list().filter(function(x){ return !x.no&&PT.sel[x.id]&&PT.sel[x.id]===PT._sig(PT.tab,x); }); },
+  _one:function(id){ return PT.groups()[PT.tab].filter(function(x){ return x.id===id; })[0]; },
+
+  // ── 공정현황에 보이는 것 (관리자 PC) ──
+  tag:function(o){
+    if(!PT.rows||!PT.onPC())return '';
+    var x=null; try{ x=PT.groups().tag[o.id]; }catch(e){ console.warn('포털 대조',e); PT._gt=H_STEP_TYPES; PT._g={due:[],dlv:[],can:[],nw:[],chk:[],tag:{}}; }   // 여기서 잘못돼도 현황판은 그려져야 한다
+    if(!x)return '';
+    var sh=(x.l.due.slice(0,4)===almToday().slice(0,4))?x.l.due.slice(5):x.l.due.slice(2), e=PT.early(x);
+    return '<div class="pt-tag'+(e?' e':'')+'" title="JS 포털 납기 '+x.l.due+(e?' — 당겨졌습니다':'')+'">포털 '+sh+(e?' ▲':'')+'</div>';
+  },
+  banner:function(){
+    var G=(PT.rows&&PT.onPC())?PT.groups():null, n=G?G.due.length:0;
+    var bd=document.getElementById('nav-portal-badge');
+    if(bd){ bd.textContent=n; bd.style.display=n?'':'none'; }
+    var el=document.getElementById('sp-portal'); if(!el)return;
+    if(!n||PT.hideBn){ el.style.display='none'; el.innerHTML=''; return; }
+    var e=G.due.filter(PT.early).length;
+    el.style.display='flex';
+    el.innerHTML='<span>🔗 JS 포털과 <b>납기가 다른 건이 '+n+'건</b> 있습니다'+(e?' · <b style="color:var(--red)">당겨진 것 '+e+'건</b>':'')+'</span>'
+      +'<button onclick="setPage(\'portal\')" style="margin-left:auto">대조하기 →</button><button onclick="PT.hideBn=true;PT.banner()" title="닫기" class="x">✕</button>';
+  },
+
+  // ── 화면 ──
+  open:function(){
+    PT.paint();
+    if(PT._synced&&(!PT.tried||Date.now()-PT.tried>(PT.err?600000:3600000)||(PT.err&&!PT.rows)))PT.reload(null);
+  },
+  // 하네스 자료를 새로 받았을 때 — 보고 있는 목록을 맞춘다
+  synced:function(){
+    PT._synced=true; PT._g=null;
+    var pg=document.querySelector('.page:not(.hidden)');
+    if(pg&&pg.id==='pg-portal')PT.open();
+  },
+  reload:async function(btn){
+    if(!PT._synced){ toast('하네스 자료를 먼저 받아야 합니다 — 공정현황에서 새로고침하세요','warn'); return; }
+    var go=async function(){
+      PT.paint('load');
+      var ok=await PT.load();
+      if(!ok&&PT.rows)toast('포털을 다시 읽지 못했습니다 — 앞서 읽은 것을 보여 줍니다','warn');
+      PT.paint(); PT.banner();
+    };
+    return btn?withBusy('ptload',btn,go):go();
+  },
+  setTab:function(t){ PT.tab=t; PT.sel={}; PT.flt='all'; PT.q=''; PT.paint(); },
+  setFlt:function(f){ PT.flt=f; PT.sel={}; PT.paint(); },
+  setQ:function(v){ PT.q=v; PT.sel={}; PT.paintList(); },
+  clear:function(){ PT.q=''; PT.flt='all'; PT.paint(); },
+  hm:function(){ var d=new Date(PT.at); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); },
+  paint:function(st){
+    var el=document.getElementById('pt-body'); if(!el)return;
+    var at=document.getElementById('pt-at');
+    if(at)at.textContent=PT.at?'포털에서 읽은 시각 '+PT.hm():'';
+    if(!PT._synced){
+      el.innerHTML='<div class="pt-card pt-empty"><span class="btn-spin"></span> 하네스 자료를 서버에서 받는 중입니다…<br><span style="font-size:12px">오래 걸리면 공정현황에서 [↻ 새로고침] 을 눌러 주세요.</span></div>';
+      return;
+    }
+    if(!PT.rows){
+      el.innerHTML='<div class="pt-card pt-empty">'+((st==='load'||PT.busy)?'<span class="btn-spin"></span> 포털 수주를 읽는 중…'
+        :'⚠️ 포털 수주를 불러오지 못했습니다.<br><span style="font-size:12px">'+hEsc(PT.err)+'</span><br>하네스 화면과 자료는 그대로 쓸 수 있습니다.<br><button class="btn btn-pr" onclick="PT.reload(this)">다시 시도</button>')+'</div>';
+      return;
+    }
+    var G=PT.groups(), D=PT.DEF, e=G.due.filter(PT.early).length;
+    var loose=G.chk.filter(function(x){ return /라인 번호/.test(x.w); }).length;
+    var sub={due:'당겨짐 '+e+' · 그 밖 '+(G.due.length-e),dlv:'하네스는 아직 진행중',can:'만들지 확인 필요',nw:'하네스에 등록 안 된 라인',chk:'라인 없음 '+loose+' · 그 밖 '+(G.chk.length-loose)};
+    var t=PT.tab;
+    el.innerHTML='<div class="pt-kpis">'+Object.keys(D).map(function(k){
+        return '<button class="pt-kpi t-'+(G[k].length?D[k].tone:'n')+(k===t?' on':'')+'" data-t="'+k+'" onclick="PT.setTab(\''+k+'\')"><span>'+D[k].n+'</span><b>'+G[k].length.toLocaleString()+'</b><em>'+sub[k]+'</em></button>';
+      }).join('')+'</div>'
+      +'<div class="pt-split"><div class="pt-card"><div class="pt-bar"><input type="search" id="pt-q" placeholder="도면번호 · PO 검색" value="'+hEsc(PT.q)+'" oninput="PT.setQ(this.value)">'
+      +(t==='due'?[['all','전체'],['early','당겨짐 '+e],['late','그 밖 '+(G.due.length-e)]].map(function(a){ return '<button class="pt-chip'+(PT.flt===a[0]?' on':'')+'" onclick="PT.setFlt(\''+a[0]+'\')">'+a[1]+'</button>'; }).join(''):'')
+      +(t!=='chk'&&isMobile?'<button class="pt-chip" id="pt-allm" onclick="PT.all(PT.picked().length===0)">전체 선택 / 해제</button>':'')
+      +'<span class="pt-cnt" id="pt-cnt"></span></div><div id="pt-list"></div></div><aside class="pt-card pt-sum" id="pt-sum"></aside></div>';
+    PT.paintList();
+  },
+  paintList:function(){
+    var box=document.getElementById('pt-list'); if(!box)return;
+    var t=PT.tab, R=PT.list(), pick=t!=='chk';
+    document.getElementById('pt-cnt').textContent=R.length.toLocaleString()+'건';
+    if(!R.length){
+      box.innerHTML='<div class="pt-empty">'+((PT.q||PT.flt!=='all')?'이 조건의 건이 없습니다.<br><button class="btn btn-outline" onclick="PT.clear()">조건 풀기</button>':'다른 건이 없습니다.')+'</div>';
+      PT.paintSum(); return;
+    }
+    var H={due:[['수량',70,1],['하네스 납기',112],['포털 납기',112],['차이',122],['',0]],dlv:[['수량',70,1],['하네스 납기',112],['포털',120],['',0]],can:[['수량',70,1],['하네스 납기',112],['포털',90],['',0]],
+           nw:[['Rev',60],['수량',70,1],['포털 납기',112],['품명',0]],chk:[['수량',70,1],['하네스 납기',112],['이유',0]]}[t];
+    var th=function(a){ return '<th style="'+(a[1]?'width:'+a[1]+'px;':'')+(a[2]?'text-align:right':'')+'">'+a[0]+'</th>'; };
+    var E=hEsc, ok=R.filter(function(x){ return !x.no; });
+    box.innerHTML='<div class="pt-tw"><table class="pt-tbl" id="pt-table"><thead><tr>'+(pick?'<th style="width:40px"><input type="checkbox" id="pt-all" onclick="PT.all(this.checked)"></th>':'')
+      +th(['도면번호',126])+th(['PO / 라인',150])+H.map(th).join('')+'</tr></thead><tbody>'+R.map(function(x){
+      var o=x.o, l=x.l, warn=x.w?'<span class="pt-w" title="'+E(x.w)+'">'+(x.no?'⚠ ':'')+E(x.w)+'</span>':'', c='';
+      var dwg=o?o.dwg_no:l.dwg, po=o?o.po:l.po, ol=o?o.ord_ln:l.ol, dl=o?o.del_ln:l.dl, qty=o?(parseInt(o.qty,10)||1):l.qty, cur=o?(normDueToISO(o.due)||'—'):'';
+      var qc='<td class="r" data-l="수량">'+Number(qty).toLocaleString()+'</td>';
+      if(t==='due'){
+        var n=x.cur?PT.days(x.cur,l.due):0;
+        c=qc+'<td class="old" data-l="하네스">'+E(x.cur||'—')+'</td><td class="new" data-l="포털">'+E(l.due)+'</td><td>'
+          +(!x.cur?'<span class="pt-bd n">납기 없던 건</span>':n<0?'<span class="pt-bd r">▲ '+(-n)+'일 당겨짐</span>':'<span class="pt-bd n">▼ '+n+'일 미뤄짐</span>')+'</td><td>'+warn+'</td>';
+      }
+      if(t==='dlv')c=qc+'<td data-l="하네스 납기">'+E(cur)+'</td><td><span class="pt-bd g">납품 '+l.got.toLocaleString()+' / '+l.qty.toLocaleString()+'</span></td><td>'+warn+'</td>';
+      if(t==='can')c=qc+'<td data-l="하네스 납기">'+E(cur)+'</td><td><span class="pt-bd r">취소</span></td><td>'+warn+'</td>';
+      if(t==='nw')c='<td data-l="Rev">'+E(l.rev||'—')+'</td>'+qc+'<td class="new" data-l="포털 납기">'+E(l.due||'—')+'</td><td title="'+E(l.name)+'">'+(warn||E(l.name))+'</td>';
+      if(t==='chk')c=qc+'<td data-l="하네스 납기">'+E(cur)+'</td><td>'+E(x.w)+'</td>';
+        if(PT.sel[x.id]&&PT.sel[x.id]!==PT._sig(t,x))delete PT.sel[x.id];
+      var s=PT.sel[x.id]&&!x.no;
+      return '<tr data-id="'+E(x.id)+'" data-s="'+E(PT._sig(t,x))+'" class="'+(pick?(x.no?'off':'pick'):'')+(s?' sel':'')+'"'+(pick&&!x.no?' onclick="PT.tog(this)"':'')+'>'
+        +(pick?'<td class="ck"><input type="checkbox"'+(s?' checked':'')+(x.no?' disabled':'')+'></td>':'')
+        +'<td class="mono">'+E(dwg||'—')+'</td><td><span class="po">'+E(po||'—')+'</span> <span class="ln">'+(ol?E(ol)+' / '+E(dl||'–'):'라인 없음')+'</span></td>'+c+'</tr>';
+    }).join('')+'</tbody></table></div>';
+    var al=document.getElementById('pt-all'); if(al){ al.disabled=!ok.length; al.checked=!!ok.length&&ok.every(function(x){ return PT.sel[x.id]; }); }
+    if(!isMobile&&typeof makeResizable==='function')makeResizable(document.getElementById('pt-table'),'portal_'+t);
+    PT.paintSum();
+  },
+  tog:function(tr){
+    var id=tr.dataset.id, x=PT._one(id), on=!PT.sel[id];
+    if(!x||x.no||(on&&tr.dataset.s!==PT._sig(PT.tab,x))){ PT.paintList(); toast('그새 값이 바뀌었습니다 — 다시 확인하세요','warn'); return; }
+    if(on)PT.sel[id]=tr.dataset.s; else delete PT.sel[id];
+    tr.classList.toggle('sel',on); var cb=tr.querySelector('input'); if(cb)cb.checked=on;
+    var ok=PT.list().filter(function(x){ return !x.no; }), al=document.getElementById('pt-all');
+    if(al)al.checked=!!ok.length&&ok.every(function(x){ return PT.sel[x.id]; });
+    PT.paintSum();
+  },
+  all:function(on){
+    PT.sel={}; if(on)PT.list().forEach(function(x){ if(!x.no)PT.sel[x.id]=PT._sig(PT.tab,x); });
+    var tw=document.querySelector('#pt-list .pt-tw'), y=tw?tw.scrollTop:0;
+    PT.paintList(); tw=document.querySelector('#pt-list .pt-tw'); if(tw)tw.scrollTop=y;
+  },
+  paintSum:function(){
+    var el=document.getElementById('pt-sum'); if(!el)return;
+    var t=PT.tab, D=PT.DEF[t], P=PT.picked(), e=t==='due'?P.filter(PT.early).length:0;
+    el.classList.toggle('info',t==='chk');
+    if(t==='chk'){ el.innerHTML='<h3>안내</h3><p class="pt-note">'+D.note+'</p>'; return; }
+    var b=function(n,v,c,x){ return '<div class="pt-s1'+(x?' xm':'')+'"><span>'+n+'</span><b style="color:'+c+'">'+v+'</b></div>'; };
+    el.innerHTML='<h3>선택 요약</h3>'+b('선택',P.length,'var(--purple)')
+      +(t==='due'?b('당겨짐',e,'var(--red)',1)+b('그 밖',P.length-e,'var(--tx)',1):'')
+      +'<button class="btn btn-pr" id="pt-go"'+(P.length?'':' disabled')+' onclick="'+(t==='nw'?'PT.xlsx(true)':'withBusy(\'ptapply\',this,PT.apply)')+'">'+D.act+(P.length?' ('+P.length+'건)':'')+'</button><p class="pt-note">'+D.note+'</p>';
+  },
+
+  // ── 반영 ──
+  _sig:function(t,x){ return (t==='due'||t==='chk')?(x.cur||'')+'>'+(x.l?x.l.due:''):t==='dlv'?x.l.got+'/'+x.l.qty:t==='nw'?x.l.due+'/'+x.l.qty:'c'; },
+  FIELDS:{due:['due'],dlv:['manually_done'],can:['alarm','alarm_reason','alarm_step','alarm_at','alarm_by']},
+  apply:async function(){
+    var t=PT.tab, P=PT.picked(); if(!P.length||!PT.FIELDS[t]||!PT.can())return;
+    var want={}, ids=P.map(function(x){ want[x.id]=PT.sel[x.id]; return x.id; });
+    var done=function(){ ids.forEach(function(id){ if(PT.tab===t)delete PT.sel[id]; }); };
+    var msg={due:P.length+'건의 하네스 납기를 포털 날짜로 바꿉니다.',dlv:P.length+'건을 완료로 바꿉니다. 공정 기록은 그대로 둡니다.',can:P.length+'건을 「작업중단 · 포털 취소」로 표시합니다.'}[t];
+    if(!await askYes(PT.DEF[t].act,msg+'\n누르면 포털과 하네스를 한 번 더 읽어, 그새 바뀐 건은 빼고 저장합니다.\n바로 뒤 [되돌리기] 로 원래대로 돌릴 수 있습니다.',{okText:PT.DEF[t].act}))return;
+    if(PT.busy)await PT.busy;                                  // 먼저 돌던 읽기는 옛것일 수 있다 — 끝난 뒤 새로 읽는다
+    var rs=[await PT.load()]; rs.push(rs[0]?await PT._fresh(ids):null);   // 포털 먼저, 하네스는 저장 바로 앞에서
+    if(!rs[0]||!rs[1]){ PT.refresh(); toast((rs[0]?'하네스 자료를':'포털을')+' 다시 읽지 못해 반영하지 않았습니다','err'); return; }
+    PT._g=null;
+    var now=PT.groups()[t].filter(function(x){ return want[x.id]&&rs[1][x.id]&&!x.no&&PT._sig(t,x)===want[x.id]; });
+    var skip=ids.length-now.length;
+    if(!now.length){ done(); PT.refresh(); toast('그새 바뀌었거나 아직 전송 대기 중 · 지워진 건이라 반영하지 않았습니다. 목록을 다시 확인하세요','warn'); if(ids.some(function(id){ return !rs[1][id]; }))hsLoad(); return; }
+    var F=PT.FIELDS[t], prev={}, set={}, at=new Date().toISOString(), who=(AUTH.profile&&AUTH.profile.username)||'';
+    var list=now.map(function(x){
+      var o=HS.orders.find(function(y){ return y.id===x.id; }), v=t==='due'?{due:x.l.due}:t==='dlv'?{manually_done:true}:{alarm:true,alarm_reason:PT.CAN,alarm_step:'',alarm_at:at,alarm_by:who};
+      prev[o.id]={}; F.forEach(function(f){ prev[o.id][f]=o[f]; });
+      set[o.id]=v; Object.assign(o,v); return o;
+    });
+    var lost=await hsPatchOrders(list,F)||0;
+    done(); PT.refresh();
+    if(lost){
+      toast('⚠ '+list.length+'건 중 '+lost+'건은 저장되지 않았습니다 — 서버에서 다시 받습니다','err'); hsLoad();
+      if(lost>=list.length)return;
+    }
+    UNDO.show((list.length-lost)+'건 '+PT.DEF[t].act+(lost?' · '+lost+'건 저장 안 됨':'')+(skip?' · 그새 바뀐 '+skip+'건은 뺌':''),function(){ return PT.undo(F,prev,set); });
+  },
+  // 고른 하네스 수주를 서버에서 바로 읽어 맞춘다. 돌려주는 값: {id:true} (읽은 것) · 못 읽으면 null.
+  //   이 기기에서 아직 못 보낸 수정이 있는 건은 뺀다 (어느 쪽이 맞는지 모른다)
+  _fresh:async function(ids){
+    var t0=Date.now(), rows=await PT._srv(ids); if(!rows)return null;
+    var ok={}, wait={}; outboxGet().patches.forEach(function(p){ wait[p.id]=1; });
+    rows.forEach(function(r){
+      var o=HS.orders.find(function(x){ return x.id===r.id; });
+      if(!o||wait[r.id]||_ordWait[r.id]||DELTA.own[r.id]>=t0)return;
+      if(r.customer)r.customer=canonCustomer(r.customer);
+      Object.assign(o,r); ok[r.id]=true;
+    });
+    hsDataChanged();
+    // 그사이 현장에서 찍은 기록도 (출하까지 찍힌 건은 이미 완료다)
+    if(DELTA.on){
+      for(var n=0;n<3;n++){
+        var d=await Promise.race([DELTA.pull(false),new Promise(function(res){ setTimeout(function(){ res('late'); },15000); })]);
+        if(d==='late')return null;
+        if(d)return d.full?null:ok;
+        await new Promise(function(res){ setTimeout(res,700); });      // 다른 확인이 도는 중이면 잠깐 뒤에
+      }
+      return null;
+    }
+    return ok;
+  },
+  _srv:async function(ids){
+    var sb=getSB(); if(!sb)return null;
+    var limit=new Promise(function(res){ setTimeout(function(){ res(null); },15000); }), out=[];
+    try{
+      for(var i=0;i<ids.length;i+=200){
+        var r=await Promise.race([sb.from('harness_orders').select('*').in('id',ids.slice(i,i+200)),limit]);
+        if(!r||r.error){ if(r)console.warn('포털 대조',r.error); return null; }
+        out=out.concat(r.data||[]);
+      }
+    }catch(e){ console.warn('포털 대조',e); return null; }
+    return out;
+  },
+  undo:async function(F,prev,set){
+    var same=function(a,b,f){ return String(a==null||a===false?'':a)===String(b==null||b===false?'':b)||(/_at$/.test(f)&&Date.parse(a)===Date.parse(b)); };
+    // 서버 값이 내가 넣은 값(또는 아직 안 간 옛 값)일 때만 되돌린다 — 그사이 다른 사람이 고친 건은 두기
+    var rows=await PT._srv(Object.keys(prev)), by=null, back=[];
+    if(!rows){ toast('서버를 읽지 못해 되돌리지 않았습니다 — 연결을 확인하고 공정현황에서 고쳐 주세요','err'); return; }
+    by={}; rows.forEach(function(r){ by[r.id]=r; });
+    Object.keys(prev).forEach(function(id){
+      var o=HS.orders.find(function(x){ return x.id===id; }), sv=by[id];
+      if(!o||!F.every(function(f){ return same(o[f],set[id][f],f); }))return;
+      if(!sv||!(F.every(function(f){ return same(sv[f],set[id][f],f); })||F.every(function(f){ return same(sv[f],prev[id][f],f); }))){ if(sv)F.forEach(function(f){ o[f]=sv[f]; }); return; }
+      Object.assign(o,prev[id]); back.push(o);
+    });
+    var lost=back.length?(await hsPatchOrders(back,F)||0):0;
+    hsDataChanged(); PT.refresh();
+    var n=Object.keys(prev).length-back.length;
+    if(lost){ toast('⚠ '+lost+'건은 되돌리지 못했습니다 — 서버에서 다시 받습니다','err'); hsLoad(); return; }
+    toast(back.length+'건 되돌렸습니다'+(n?' · 그새 바뀐 '+n+'건은 그대로 뒀습니다':''),n?'warn':'ok');
+  },
+  refresh:function(){
+    PT._g=null;
+    var pg=document.querySelector('.page:not(.hidden)');
+    if(pg&&pg.id==='pg-portal')PT.paint(); else if(pg&&pg.id==='pg-status')refreshSpTab();
+    PT.banner();
+    try{ almPaintBadge(); }catch(e){}
+  },
+
+  // ── 엑셀 (위 [엑셀] = 보이는 것 전부 · 옆 [엑셀로 받기] = 고른 것만) ──
+  xlsx:function(onlySel){
+    if(!PT.rows){ toast('아직 포털 자료를 읽지 못했습니다','warn'); return; }
+    var t=PT.tab, R=onlySel?PT.picked():PT.list();
+    if(!R.length){ toast('내보낼 건이 없습니다','warn'); return; }
+    if(!needLib('XLSX'))return;
+    loadXLSX(function(){
+      var aoa=[['도면번호','Rev','PO','오더라인','납품라인','품명','하네스 수량','포털 수량','포털 납품','하네스 납기','포털 납기','비고']];
+      R.forEach(function(x){
+        var o=x.o, l=x.l||{};
+        aoa.push([o?o.dwg_no:l.dwg,(o&&o.rev)||l.rev||'',o?(o.po||''):l.po,o?(o.ord_ln||''):l.ol,o?(o.del_ln||''):l.dl,l.name||(o&&o.item_name)||'',
+          o?(parseInt(o.qty,10)||1):'',x.l?l.qty:'',x.l?l.got:'',o?(normDueToISO(o.due)||''):'',l.due||'',x.w||'']);
+      });
+      var ws=XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols']=[{wch:16},{wch:6},{wch:14},{wch:8},{wch:8},{wch:28},{wch:10},{wch:10},{wch:10},{wch:12},{wch:12},{wch:40}];
+      ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:aoa.length-1,c:11}})};
+      var wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,ws,PT.DEF[t].n);
+      XLSX.writeFile(wb,'하네스_포털대조_'+PT.DEF[t].n.replace(/\s/g,'')+'_'+fmtDate(new Date())+'.xlsx');
+      toast('엑셀 내보내기 완료 ('+R.length+'건)','ok');
+    });
+  }
+};
+
 // 수주 지우기 — 이력을 남기고, '삭제' 를 입력해야 진행한다.
 async function deleteOrdersWithLog(targets, via){
   if(!targets||!targets.length)return;
@@ -6412,6 +6877,7 @@ function _renderStatusInner(){
   var orders=getFilteredOrders();
   populateFilters(HS.orders);
   try{ paintSpActive(orders.length); }catch(e){}
+  try{ PT.banner(); if(!PT.tried)PT.auto(); }catch(e){}
   var cnt=document.getElementById('sp-cnt');
   if(cnt){
     // 상단 요약: 진행 · 오늘납기 · 지연 · 재작업 · 재검대기
@@ -6455,7 +6921,7 @@ function _renderStatusInner(){
         +card('act','진행중',sAct,'아직 출하 전','blue','마지막 공정(출하)을 찍지 않았고 [완료 처리] 도 하지 않은 건입니다.')
         +card('today','오늘 납기',sToday,'오늘까지 나가야 함','amber','진행중인 건 중 납기가 오늘(한국 시간)인 건입니다.')
         +card('late','지연',sLate,'납기가 지남','red','진행중인 건 중 납기가 오늘보다 이전인 건입니다. 납기가 빈 건은 세지 않습니다.')
-        +card('stop','작업중단',sStop,'현장에서 중단 건 건','rose','현장에서 [⛔ 작업중단 / 불가] 를 걸고 아직 풀리지 않은 진행중 건입니다. 그 공정을 완료로 찍으면 자동으로 풀립니다.')
+        +card('stop','작업중단',sStop,'현장에서 중단 건 건','rose','현장에서 [⛔ 작업중단 / 불가] 를 걸고 아직 풀리지 않은 진행중 건입니다. 그 공정을 완료로 찍으면 자동으로 풀립니다 (「포털 취소」 는 빼고).')
         +card('field','현장 등록',sField,'현장에서 찍다 등록됨','amber','사무실에서 등록하지 않은 도면을 현장에서 스캔해 그 자리에서 등록된 진행중 건입니다. PO·납기를 확인하세요.');
     }
   }
@@ -6649,6 +7115,7 @@ function _renderStatusInner(){
           }
           return '<span style="color:var(--tx2)">'+lbl+'</span>';
         })()
+        +PT.tag(o)
         // 제작 완료 예상일 — 납기 아래. 눌러서 적는다.
         +(function(){
           if(done)return '';
@@ -6900,11 +7367,12 @@ async function showAlarmInfo(oid,e){
   var o=HS.orders.find(function(x){return x.id===oid;});if(!o||!o.alarm)return;
   var msg='도면: '+(o.dwg_no||'')+'\n공정: '+(o.alarm_step||'-')+'\n사유: '+(o.alarm_reason||'-')+'\n등록: '+(o.alarm_by||'-')+' · '+(o.alarm_at?fmtQRDate(o.alarm_at):'-');
   if(typeof AUTH!=='undefined'&&AUTH.isAdmin()){
-    if(await askYes('⛔ 작업중단',msg+'\n\n중단을 해제할까요? (그 공정을 완료로 찍어도 자동으로 풀립니다)',{okText:'중단 해제',cancelText:'닫기'})){ clearAlarm(o,'관리자 해제'); }
+    if(await askYes('⛔ 작업중단',msg+'\n\n중단을 해제할까요?'+(PT.isCan(o)?'':' (그 공정을 완료로 찍어도 자동으로 풀립니다)'),{okText:'중단 해제',cancelText:'닫기'})){ clearAlarm(o,'관리자 해제'); }
   } else { askInfo('⛔ 작업중단',msg); }
 }
 function setAlarm(o,reason,step,worker){
   if(!o)return;
+  if(PT.isCan(o))reason=PT.CAN+' · '+String(reason||'').replace(PT.CAN,'').replace(/^ · /,'');   // 포털 취소 표시를 다른 사유가 지우지 않게
   o.alarm=true;o.alarm_reason=reason||'';o.alarm_step=step||'';
   o.alarm_at=new Date().toISOString();o.alarm_by=worker||'';
   hsPatchOrders([o],['alarm','alarm_reason','alarm_step','alarm_at','alarm_by']);
@@ -7090,7 +7558,7 @@ async function saveDueText(input){
       outboxDropPatch([{id:id,patch:{due:1}}],true);
       if((prevDue||'')!==(isoVal||'')){ var _pv={}; _pv[id]=prevDue||''; UNDO.show((order.dwg_no||'')+' 납기 '+(prevDue?fmtYYMMDD(normDueToISO(prevDue)||prevDue):'없음')+' → '+(isoVal?fmtYYMMDD(isoVal):'삭제'),function(){ return restoreOrderField('due',_pv); }); }
       else toast('납기 저장: '+(isoVal?fmtYYMMDD(isoVal):'삭제'),'ok');}
-    catch(ex){ order.due=prevDue; safeCache('hs_orders',HS.orders); toast('납기 저장 실패: '+((ex&&ex.message)||''),'err');}}
+    catch(ex){ order.due=prevDue; hsDataChanged(); safeCache('hs_orders',HS.orders); toast('납기 저장 실패: '+((ex&&ex.message)||''),'err');}}
   else{toast('납기 저장 (로컬)','ok');}
   renderStatus();
 }
@@ -7304,7 +7772,7 @@ async function autoAction(){
     hsSaveLogs([_nl]);
     // 문제 해결 후 작업완료 → 작업중단 자동 해제
     (function(){var _o=HS.orders.find(function(x){return orderMatch(x,HS.job);})||HS.orders.find(function(x){return x.dwg_no===HS.job.dwg_no;});
-      if(_o&&_o.alarm)clearAlarm(_o,worker);})();
+      if(_o&&_o.alarm&&!PT.isCan(_o))clearAlarm(_o,worker);})();   // 포털 취소는 저절로 풀지 않는다 ([해제] 로만)
     renderScanSteps();renderScanActions();renderScanLog();renderScanStepIndicator();renderStatus();
     scanFlash('ok',HS.selStep+' 완료',HS.job.dwg_no);
     markLastAction(_nl.id);
@@ -7965,8 +8433,9 @@ var Analytics={
 // ════════════════════════════════════════
 // 버전 관리
 // ════════════════════════════════════════
-var APP_VER='v7.32';
+var APP_VER='v7.33';
 var VER_LOG=[
+  {v:'v7.33',d:'2026-12', t:'[🔗 포털 대조] 관리자 메뉴 공정현황 아래에 새 화면. JS 포털의 Axcelis 수주와 도번+PO+라인+Del 라인으로 맞춰 다른 것만 보여 줍니다 — ① 납기 다름: 체크해서 [납기 반영], 당겨진 건이 맨 위 ② 포털 납품 끝남: 엑셀 없이 [완료 처리] ③ 포털 취소: 「작업중단」 표시 ④ 포털에만 있음: 등록 안 된 라인을 엑셀로 ⑤ 직접 확인: 라인 번호 없음 · 수량 다름. 포털은 읽기만 하고, 누르기 직전에 한 번 더 읽어 그새 바뀐 건은 빼며 [되돌리기] 가 있습니다. 공정현황 납기 밑에 다른 포털 날짜가 나옵니다 (관리자 PC 만)'},
   {v:'v7.32',d:'2026-12', t:'[화면 보기 좋게] ① 흐린 회색 글씨를 진하게, 11px 보다 작은 글씨를 키웠습니다 ② 공정현황: 안 끝난 공정 이름이 또렷이 보이고, 체크해도 표가 밀리지 않습니다(일괄 처리 줄이 아래에 뜸). 0건이면 [조건 풀기]. 지표에 천 단위 쉼표 ③ 공정 이슈: 고객사 · 내용 칸을 넓히고 빈 띠를 없앴습니다. 납기 지난 건은 왼쪽 빨간 줄로 표시 ④ 재고: 고객사 · 프로젝트가 덜 잘립니다 ⑤ QR 이력: 「공정mm」 · 세로로 쪼개진 제목 정리 ⑥ 스캔: 안 고른 「검사」 가 고른 것처럼 보이던 것, 작은 글씨와 닫기 단추를 키움 ⑦ 폰: 이슈 · 재고 지표를 줄여 목록이 빨리 보입니다. 사용자 관리의 승인 단추가 화면 안에 들어오고, 분석의 흰 띠와 납기 변경의 꺾인 날짜를 고쳤습니다 ⑧ 「저장 안 됨」 빨간 띠가 화면을 덮지 않고 아래로 밉니다'},
   {v:'v7.31',d:'2026-12', t:'[최적화 · 오류 정리] ① 폰 공정현황 · 공정 이슈 · 재고 현황을 나눠 그려 빨리 열립니다 (아래로 내리면 이어서 나옴). 스캔할 때 안 보이는 현황판은 그리지 않습니다 ② 1분 자동 확인이 바뀐 것만 받습니다 — 다른 폰이 공정을 끝낸 것 · 납기를 고친 것도 보입니다 (서버에 수정 시각 칸을 만든 뒤부터) ③ 재고 현황이 「납품」 을 출하로 셉니다 ④ 분석의 납기 준수율에서 완료 시각을 모르는 건을 뺍니다 — 예전에는 전부 지연으로 셌습니다 ⑤ 폰에서 이슈 · 재고를 걸러 0건일 때 옛 카드가 남던 것 ⑥ 공정 이슈에서 예상일을 적으면 그 줄이 바로 바뀝니다 ⑦ 공정 구분 체크는 [저장] 을 눌러야 반영됩니다 ⑧ 검사를 찍으면 스캔 화면에 검사 ✔ ⑨ QR 이력이 6개월 · 1,000건까지 ⑩ 작업자 PC 메뉴에 남던 출도 항목 정리 ⑪ PO 엑셀 확인 창을 앱 안의 창으로'},
   {v:'v7.30',d:'2026-12', t:'[스캔 · 저장 고침] ① 폰 카메라로 공정을 고르지 않고 찍으면 도면 카드가 바로 사라지던 것을 고쳤습니다 — 이제 어디까지 됐는지 조회할 수 있습니다 ② 끝난 공정을 다시 찍고 [다시 처리] 를 눌렀을 때 초록 화면이 안 뜨던 것 ③ QR 을 계속 비추고 있으면 또 읽혀 「이미 완료된 공정」 창이 뜨거나 확인 창이 저절로 취소되던 것 — 2.5초 치웠다 대거나 공정을 바꿀 때만 다시 읽습니다 ④ 작업중단 · 공정구분 · 납기 · 예상일 · 출력 표시를 저장할 때 바뀐 칸만 보냅니다. 예전에는 그 건의 모든 칸을 보내서, 오래 켜 둔 폰이 사무실에서 바꾼 납기 · 완료를 옛 값으로 되돌릴 수 있었습니다 ⑤ 라인 없이 등록된 옛 건에 라인이 채워지면 찍힌 기록도 같이 옮겨 진행이 사라지지 않습니다 ⑥ 「도면만 출력」 을 하면 서버에 빈 수주가 생기던 것 ⑦ 인터넷이 잠깐 끊겨 권한을 못 읽으면 「승인 대기」 대신 [다시 시도] 가 나옵니다 ⑧ 이름 · 도번에 넣은 코드가 화면에서 실행되지 않게 막았습니다'},
@@ -8150,6 +8619,7 @@ function setSpTab(tab){
   });
   var navLog=document.getElementById('nav-log');var navStatus=document.getElementById('nav-status');
   if(navLog)navLog.classList.toggle('on',tab==='log');
+  if(tab==='board')try{ PT.auto(); }catch(e){}
   if(navStatus)navStatus.classList.toggle('on',tab==='board');
   refreshSpTab();
 }
@@ -12113,7 +12583,7 @@ var MOB_SHEET=[
   {ic:'📷',nm:'QR 스캔',role:'all',page:'scan',fn:function(){setPage('scan');}}
 ];
 var _mobVisible=[];
-var MOB_TITLES={status:'공정현황',scan:'QR 스캔',stamp:'QR 스탬프','stamp-single':'단건 QR 스탬프',qrhist:'QR 이력',analytics:'분석',users:'사용자 관리',workorder:'작업지시서 QR',dwgqr:'도면 QR',stock:'재고 현황',issue:'공정 이슈',manual:'사용 설명서',stepset:'공정 설정'};
+var MOB_TITLES={status:'공정현황',scan:'QR 스캔',stamp:'QR 스탬프','stamp-single':'단건 QR 스탬프',qrhist:'QR 이력',analytics:'분석',users:'사용자 관리',workorder:'작업지시서 QR',dwgqr:'도면 QR',stock:'재고 현황',issue:'공정 이슈',portal:'포털 대조',manual:'사용 설명서',stepset:'공정 설정'};
 function buildMobSheet(){
   var grid=document.getElementById('mob-sheet-grid');if(!grid)return;
   var admin=(typeof AUTH!=='undefined'&&AUTH.isAdmin&&AUTH.isAdmin());
@@ -12258,6 +12728,7 @@ var AUTH={
     show('nav-dwgqr',admin&&SHOW_DWGQR);
     show('nav-qrhist',admin);
     show('nav-issue',admin);
+    show('nav-portal',admin);
     show('nav-stamp',admin);
     show('nav-stamp-single',admin);
     show('nav-qrhist',admin);
